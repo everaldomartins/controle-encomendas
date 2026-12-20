@@ -325,6 +325,20 @@
       .toast.show{opacity:1;transform:translate(-50%,0)}
       .hidden{display:none !important}
       footer{margin-top:30px;color:var(--muted);font-size:13px;text-align:center}
+      /* estado da conexão com o banco: quem cadastra precisa saber se
+         gravou de verdade ou se ficou só nesta sessão */
+      .api-status{
+        display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+        border:1px solid var(--line);border-radius:14px;background:var(--surface);
+        padding:11px 15px;margin-bottom:14px;font-size:13.5px;font-weight:600;
+      }
+      .api-status .dot{background:var(--amber)}
+      .api-status.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+      .api-status.ok .dot{background:var(--ok)}
+      .api-status.off{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+      .api-status.off .dot{background:var(--warn)}
+      /* ids do banco são UUID: quebram em vez de estourar a linha */
+      .meta,.condo-slug,.log li span{overflow-wrap:anywhere}
 
       /* ---------- multi-condomínio ---------- */
       .condo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
@@ -358,6 +372,11 @@
       }
       .setup-card .setup-text{flex:1;min-width:240px}
       .setup-card p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
+      .setup-form{width:100%}
+      /* Sem nenhum condomínio cadastrado não há área para entrar nem
+         caixa online: só a primeira execução. */
+      body.sem-condominio .seg,
+      body.sem-condominio .box-pill{display:none}
       .fk-note{
         background:var(--surface2);border:1px dashed var(--line);border-radius:12px;
         padding:11px 14px;margin-bottom:14px;font-size:13px;
@@ -457,7 +476,7 @@
         </div>
         <div>
           <h1>Encomendas</h1>
-          <div class="sub" id="appbar-sub">Residencial Safira · caixa de encomendas</div>
+          <div class="sub" id="appbar-sub">Nenhum condomínio cadastrado ainda</div>
         </div>
         <div class="spacer"></div>
         <span class="box-pill"><span class="dot" aria-hidden="true"></span><span class="pill-text">Caixa online</span><span aria-hidden="true" class="pill-text">·</span><span id="pill-count">0 aguardando</span></span>
@@ -488,32 +507,78 @@
             <p>Uma plataforma só, com cada condomínio isolado: blocos, unidades, moradores, encomendas e caixa separados. O QR de cada caixa já abre o condomínio certo.</p>
           </div>
           <div class="hero-stats">
-            <div class="hero-stat"><b id="hero-condos">1</b><span id="hero-condos-label">condomínio na plataforma</span></div>
+            <div class="hero-stat"><b id="hero-condos">0</b><span id="hero-condos-label">condomínios na plataforma</span></div>
             <div class="hero-stat"><b id="hero-unidades-total">0</b><span>unidades cadastradas no total</span></div>
             <div class="hero-stat"><b id="hero-aguardando-total">0</b><span>encomendas aguardando retirada</span></div>
-            <div class="hero-stat"><b id="hero-caixas">1</b><span id="hero-caixas-label">caixa online</span></div>
+            <div class="hero-stat"><b id="hero-caixas">0</b><span id="hero-caixas-label">caixas online</span></div>
           </div>
         </div>
 
-        <!-- Primeira execução: condomínio ainda sem administrador vinculado.
-             Some assim que o cadastro é feito. -->
-        <div class="card setup-card hidden" id="primeira-execucao">
+        <div class="api-status" id="api-status" role="status">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="api-status-text">Conectando ao banco de dados…</span>
+        </div>
+
+        <!-- Primeira execução: nenhum condomínio cadastrado ainda, então
+             o primeiro acesso cadastra o condomínio e o administrador.
+             Com condomínio cadastrado mas sem administrador, o cartão
+             só aponta para o cadastro do administrador. -->
+        <div class="card setup-card" id="primeira-execucao">
           <div class="setup-text">
             <span class="badge badge-warn">Primeira execução</span>
-            <h3 style="margin-top:8px">Cadastre o administrador do <span id="setup-condo-nome">Residencial Safira</span></h3>
-            <p>Este condomínio ainda não tem administrador. Cadastre nome e e-mail da conta Google uma única vez: o vínculo fica gravado com o <span class="mono" id="setup-condo-fk">condominio_id</span> deste condomínio, e a mesma pessoa pode administrar outros condomínios depois.</p>
+            <h3 style="margin-top:8px" id="setup-title">Cadastre o condomínio e o administrador</h3>
+            <p id="setup-text">Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo: ele nasce com id próprio, caixa e links dele, e o administrador entra direto no painel para cadastrar blocos e unidades.</p>
           </div>
-          <button class="btn btn-primary" data-go="administrador">Cadastrar administrador</button>
+          <form id="primeiro-condo-form" class="setup-form">
+            <div class="form-grid">
+              <div class="field">
+                <label for="primeiro-condo-nome">Nome do condomínio</label>
+                <input type="text" id="primeiro-condo-nome" placeholder="Ex.: Residencial das Palmeiras" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="primeiro-condo-local">Bairro · cidade</label>
+                <input type="text" id="primeiro-condo-local" placeholder="Ex.: Itaquera · São Paulo" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="primeiro-condo-caixa">Onde fica a caixa</label>
+                <input type="text" id="primeiro-condo-caixa" placeholder="Ex.: Entrada do condomínio" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="primeiro-condo-plano">Plano</label>
+                <select id="primeiro-condo-plano">
+                  <option value="Essencial">Essencial — 1 caixa</option>
+                  <option value="Plus">Plus — 1 caixa + relatórios</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="primeiro-admin-nome">Nome completo do administrador</label>
+                <input type="text" id="primeiro-admin-nome" placeholder="Ex.: Everaldo Martins" autocomplete="name" />
+              </div>
+              <div class="field">
+                <label for="primeiro-admin-email">E-mail da conta Google do administrador</label>
+                <input type="email" id="primeiro-admin-email" placeholder="nome@gmail.com" autocomplete="email" />
+                <div class="hint">É com esta conta que o administrador entra no painel.</div>
+              </div>
+              <div class="field">
+                <label for="primeiro-admin-telefone">WhatsApp do administrador (opcional)</label>
+                <input type="tel" id="primeiro-admin-telefone" placeholder="(11) 90000-0000" autocomplete="tel" />
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Cadastrar condomínio e administrador</button>
+          </form>
+          <div id="setup-sem-admin" class="hidden">
+            <button class="btn btn-primary" data-go="administrador">Cadastrar administrador</button>
+          </div>
         </div>
 
-        <div class="section-head">
+        <div class="section-head" id="condos-head">
           <h3 style="font-size:19px">Condomínios</h3>
           <span class="badge badge-neutral" id="condos-count"></span>
         </div>
-        <p class="lede" style="margin-bottom:14px">Selecione um condomínio para abrir as áreas dele, ou entre direto pelo perfil. Quem entra por um link só enxerga o próprio condomínio.</p>
+        <p class="lede" style="margin-bottom:14px" id="condos-lede">Selecione um condomínio para abrir as áreas dele, ou entre direto pelo perfil. Quem entra por um link só enxerga o próprio condomínio.</p>
         <div class="condo-grid" id="condo-list"></div>
 
-        <div class="card">
+        <div class="card" id="novo-condo-card">
           <h3>Novo condomínio</h3>
           <p class="muted small" style="margin:4px 0 14px">Cadastre o cliente e ele já nasce com id próprio, links próprios e o QR da caixa dele. Vincule um administrador já cadastrado ou deixe para cadastrar na primeira execução dele.</p>
           <form id="novo-condo-form">
@@ -550,12 +615,12 @@
         </div>
 
         <div class="active-condo-bar" id="home-perfis">
-          <h3>Áreas de <span id="home-active-nome">Residencial Safira</span></h3>
+          <h3>Áreas de <span id="home-active-nome">—</span></h3>
           <span class="badge badge-warn" id="home-active-status">Implantação</span>
           <span class="badge badge-neutral" id="home-active-plano">Plano Plus</span>
         </div>
 
-        <div class="qr-entry">
+        <div class="qr-entry" id="qr-entry">
           <span class="qr-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
           </span>
@@ -566,23 +631,23 @@
           <button class="btn btn-primary" id="qr-simulate">Escanear QR da caixa</button>
         </div>
 
-        <div class="grid grid-3">
+        <div class="grid grid-3" id="home-entries">
           <button class="card entry" data-go="entregador">
             <span class="icon icon-truck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18h-5"/><path d="M15 8h4l3 5v4a1 1 0 0 1-1 1h-2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span>
             <h3>Entregador</h3>
-            <p>Deposite uma encomenda na caixa do <span class="entry-condo">Residencial Safira</span>, sem login.</p>
+            <p>Deposite uma encomenda na caixa do <span class="entry-condo">condomínio</span>, sem login.</p>
             <span class="go">Depositar →</span>
           </button>
           <button class="card entry" data-go="morador">
             <span class="icon icon-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>
             <h3>Morador</h3>
-            <p>Veja as encomendas da sua unidade no <span class="entry-condo">Residencial Safira</span> e abra a caixa.</p>
+            <p>Veja as encomendas da sua unidade no <span class="entry-condo">condomínio</span> e abra a caixa.</p>
             <span class="go">Entrar como morador →</span>
           </button>
           <button class="card entry" data-go="administrador">
             <span class="icon icon-shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <h3>Administrador</h3>
-            <p>Acompanhe encomendas, cadastre blocos e unidades e veja os periféricos do <span class="entry-condo">Residencial Safira</span>.</p>
+            <p>Acompanhe encomendas, cadastre blocos e unidades e veja os periféricos do <span class="entry-condo">condomínio</span>.</p>
             <span class="go" id="adm-entry-go">Cadastrar administrador →</span>
           </button>
         </div>
@@ -604,7 +669,7 @@
           <div class="qr-note">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
             <div>
-              <b id="ent-qr-condo">Caixa de encomendas · Residencial Safira</b>
+              <b id="ent-qr-condo">Caixa de encomendas · nenhum condomínio cadastrado</b>
               <div class="small muted">Confira o bloco e a unidade antes de continuar.</div>
             </div>
           </div>
@@ -645,7 +710,7 @@
           <h3 tabindex="-1">Confirmar depósito</h3>
           <p class="muted small" style="margin:4px 0 8px">Coloque a encomenda na caixa, feche a portinhola e confirme aqui. Os moradores da unidade são avisados na hora.</p>
           <ul class="summary-list">
-            <li><span class="muted">Condomínio</span><b id="ent-sum-condo">Residencial Safira</b></li>
+            <li><span class="muted">Condomínio</span><b id="ent-sum-condo">—</b></li>
             <li><span class="muted">Caixa</span><b id="ent-sum-caixa">Entrada do condomínio</b></li>
             <li><span class="muted">Destino</span><b id="ent-sum-unit">—</b></li>
             <li><span class="muted">Foto</span><b id="ent-sum-photo">Foto anexada</b></li>
@@ -683,7 +748,7 @@
           <p class="lede">Entre com sua conta Google para ver as encomendas da sua unidade.</p>
           <div class="card login-card">
             <h3>Entrar</h3>
-            <p class="muted small" style="margin:4px 0 6px"><span id="mor-login-condo">Residencial Safira</span> · Unidade <b id="mor-login-unit">a cadastrar</b></p>
+            <p class="muted small" style="margin:4px 0 6px"><span id="mor-login-condo">Nenhum condomínio cadastrado</span> · Unidade <b id="mor-login-unit">a cadastrar</b></p>
             <div id="mor-login-empty" class="hidden">
               <p class="muted" style="margin:10px 0 2px">Nenhuma unidade cadastrada ainda neste condomínio.</p>
               <p class="muted small" style="margin:0">O administrador cadastra os blocos e as unidades no painel dele. Depois disso, o morador entra aqui com a conta Google dele.</p>
@@ -756,16 +821,37 @@
              acesso cadastra (ou vincula) o administrador. -->
         <div id="adm-setup" class="hidden">
           <span class="badge badge-warn">Primeira execução</span>
-          <h2 style="margin-top:10px">Cadastrar o administrador</h2>
-          <p class="lede">O <span id="adm-setup-condo">Residencial Safira</span> ainda não tem administrador. Cadastre quem vai administrar este condomínio — depois disso, a entrada é só com a conta Google cadastrada.</p>
+          <h2 style="margin-top:10px" id="adm-setup-title">Cadastrar o condomínio e o administrador</h2>
+          <p class="lede" id="adm-setup-lede">Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo — depois disso, a entrada é só com a conta Google cadastrada.</p>
           <div class="card login-card">
-            <div class="fk-note">
+            <div class="fk-note hidden" id="adm-setup-fk-note">
               Vínculo gravado em <span class="mono">administradores</span> com
               <span class="mono" id="adm-setup-fk">condominio_id = 1</span> e o
               <span class="mono">usuario_id</span> do administrador. O mesmo administrador
               pode ser vinculado a outros condomínios, cada um com seu id.
             </div>
             <form id="adm-setup-form">
+              <div id="adm-setup-condo-fields">
+                <div class="field">
+                  <label for="adm-setup-condo-nome">Nome do condomínio</label>
+                  <input type="text" id="adm-setup-condo-nome" placeholder="Ex.: Residencial das Palmeiras" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="adm-setup-condo-local">Bairro · cidade</label>
+                  <input type="text" id="adm-setup-condo-local" placeholder="Ex.: Itaquera · São Paulo" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="adm-setup-condo-caixa">Onde fica a caixa</label>
+                  <input type="text" id="adm-setup-condo-caixa" placeholder="Ex.: Entrada do condomínio" autocomplete="off" />
+                </div>
+                <div class="field">
+                  <label for="adm-setup-condo-plano">Plano</label>
+                  <select id="adm-setup-condo-plano">
+                    <option value="Essencial">Essencial — 1 caixa</option>
+                    <option value="Plus">Plus — 1 caixa + relatórios</option>
+                  </select>
+                </div>
+              </div>
               <div class="field hidden" id="adm-setup-existente-field">
                 <label for="adm-setup-existente">Administrador</label>
                 <select id="adm-setup-existente">
@@ -808,7 +894,7 @@
           <div class="section-head" style="flex-wrap:nowrap">
             <div>
               <h2 style="margin-bottom:2px">Painel do administrador</h2>
-              <div class="muted small" id="adm-header-sub">Residencial Safira · Everaldo (administrador)</div>
+              <div class="muted small" id="adm-header-sub">Nenhum condomínio cadastrado</div>
             </div>
             <div class="spacer"></div>
             <button class="btn btn-sm" id="adm-logout">Sair</button>
@@ -1082,8 +1168,13 @@
         "use strict";
 
         /* ---------- base de dados: tabelas com condominio_id ----------
-           Só nesta sessão (sem backend), mas já no formato relacional do
-           D1: cada condomínio tem um `id` e TODA tabela dele referencia
+           Ligada à API do Worker (D1 + R2) quando ela responde na mesma
+           origem: /api/condominios, /api/primeira-execucao e
+           /api/condominios/:id/(blocos|unidades|encomendas|
+           administradores). Sem resposta da API (prévia, fora do
+           Worker), os cadastros ficam só nesta sessão e a tela avisa.
+           No formato relacional do D1: cada condomínio tem um `id` e
+           TODA tabela dele referencia
            esse id em `condominio_id`. Nenhuma linha de condomínio existe
            sem condominio_id, e cada tela filtra pelo id do condomínio
            ativo — é isso que isola um cliente do outro.
@@ -1116,11 +1207,13 @@
            há linha em administradores com o condominio_id dele; aí o
            primeiro acesso cadastra o administrador. */
         var seqIds = {
-          condominio: 2, usuario: 1, administrador: 1, bloco: 1,
-          unidade: 1, morador: 1, caixa: 2, encomenda: 1,
+          condominio: 1, usuario: 1, administrador: 1, bloco: 1,
+          unidade: 1, morador: 1, caixa: 1, encomenda: 1,
           abertura: 1, periferico: 1, notificacao: 1
         };
-        function novoId(tabela){ return seqIds[tabela]++; }
+        /* Ids são texto: no banco são UUID, e os locais seguem o mesmo
+           tipo para as comparações com data-* funcionarem igual. */
+        function novoId(tabela){ return String(seqIds[tabela]++); }
 
         function perifericosPadrao(condominioId, caixaId, sinal){
           var base = [
@@ -1141,51 +1234,47 @@
           });
         }
 
-        /* Dados limpos para o cadastro real: só o Residencial Safira
-           (condominios.id = 1) com a caixa dele, sem administrador,
-           blocos, unidades, encomendas nem moradores. A primeira
-           execução pede o cadastro do administrador; depois ele
-           cadastra blocos e unidades. Outros condomínios entram pelo
-           formulário "Novo condomínio", também sem administrador. */
+        /* Base vazia: nenhum condomínio pré-cadastrado. A primeira
+           execução cadastra o condomínio e o administrador dele; a
+           caixa e os periféricos nascem junto, referenciando o
+           condominio_id novo. Depois o administrador cadastra blocos
+           e unidades, e outros condomínios entram pelo formulário
+           "Novo condomínio". */
         var tabelas = {
-          condominios: [
-            { id: 1, slug: "residencial-safira", nome: "Residencial Safira",
-              local: "Itaquera · São Paulo", plano: "Plus",
-              morador_unidade_id: null, perif_atualizado: null }
-          ],
+          condominios: [],
           usuarios: [],
           administradores: [],
           blocos: [],
           unidades: [],
           moradores: [],
-          caixas: [
-            { id: 1, condominio_id: 1, local: "Entrada do condomínio", status: "online" }
-          ],
+          caixas: [],
           encomendas: [],
           aberturas: [],
-          perifericos: perifericosPadrao(1, 1, "−58"),
+          perifericos: [],
           notificacoes: []
         };
         var condominios = tabelas.condominios;
 
         var state = {
           view: "home",
-          condoId: 1,             // condominios.id ativo; tudo filtra por ele
+          condoId: null,          // condominios.id ativo; tudo filtra por ele (null = nenhum cadastrado)
           morador: null,          // "titular" | "morador2"
           administrador: false,
           adminUsuarioId: null,   // usuarios.id de quem entrou como administrador
           admFilter: "todas",
           admTab: "inicio",       // inicio | encomendas | cadastro | perifericos | condominio
-          ent: { blocoId: null, unidadeId: null, fotoUrl: null, fotoExemplo: true }
+          ent: { blocoId: null, unidadeId: null, fotoUrl: null, fotoFile: null, fotoExemplo: true }
         };
 
         function condo(){
-          return condominios.filter(function(c){ return c.id === state.condoId; })[0];
+          return condominios.filter(function(c){ return c.id === state.condoId; })[0] || null;
         }
         /* Linhas de uma tabela só do condomínio dado (ou do ativo):
            é o WHERE condominio_id = ? de todas as telas. */
         function doCondo(tabela, c){
-          var id = (c || condo()).id;
+          var alvo = c || condo();
+          if (!alvo) return [];
+          var id = alvo.id;
           return tabelas[tabela].filter(function(r){ return r.condominio_id === id; });
         }
         function blocosDe(c){ return doCondo("blocos", c); }
@@ -1211,7 +1300,7 @@
             return { vinculo: a, usuario: usuarioPorId(a.usuario_id) };
           }).filter(function(x){ return !!x.usuario; });
         }
-        function temAdministrador(c){ return administradoresDe(c).length > 0; }
+        function temAdministrador(c){ var alvo = c || condo(); return !!alvo && administradoresDe(alvo).length > 0; }
         function blocoPorId(id){
           return tabelas.blocos.filter(function(b){ return b.id === id; })[0] || null;
         }
@@ -1230,6 +1319,7 @@
            cadastrada, não há login de morador. */
         function unidadeMorador(){
           var c = condo();
+          if (!c) return null;
           var atual = unidadesDe().filter(function(u){
             return u.id === c.morador_unidade_id && u.status === "ativa";
           })[0];
@@ -1249,6 +1339,7 @@
         /* Registro/auditoria: sempre com o condominio_id ativo e, quando
            é de uma unidade, também o unidade_id. */
         function registrarAbertura(texto, unidade){
+          if (!condo()) return;
           tabelas.aberturas.unshift({
             id: novoId("abertura"),
             condominio_id: condo().id,
@@ -1279,19 +1370,22 @@
         }
         /* Cadastro do administrador: e-mail já conhecido reaproveita o
            mesmo usuarios.id (a mesma pessoa em outro condomínio). */
-        function cadastrarAdministrador(condominioId, nome, email, telefone){
+        function cadastrarAdministrador(condominioId, nome, email, telefone, usuarioIdApi){
           email = String(email || "").trim().toLowerCase();
-          var usuario = tabelas.usuarios.filter(function(u){ return u.email === email; })[0];
+          var usuario = (usuarioIdApi && usuarioPorId(String(usuarioIdApi))) ||
+            tabelas.usuarios.filter(function(u){ return u.email && u.email === email; })[0];
           var novoUsuario = false;
           if (!usuario){
             usuario = {
-              id: novoId("usuario"), nome: nome, email: email,
+              id: usuarioIdApi ? String(usuarioIdApi) : novoId("usuario"),
+              nome: nome, email: email,
               telefone: telefone || "", provedor: "google"
             };
             tabelas.usuarios.push(usuario);
             novoUsuario = true;
           } else {
             if (nome) usuario.nome = nome;
+            if (email) usuario.email = email;
             if (telefone) usuario.telefone = telefone;
           }
           var v = vincularAdministrador(condominioId, usuario);
@@ -1326,6 +1420,247 @@
           return '<span class="thumb">' + parcelSvg(enc.cor) + '</span>';
         }
         function aguardando(){ return encomendasDe().filter(function(e){ return e.status === "aguardando"; }); }
+
+        /* ---------- API (Worker + D1 + R2, mesma origem) ----------
+           Conectado: condomínio + administrador + caixa (primeira
+           execução), blocos, unidades e depósito de encomenda gravam
+           no banco e voltam ao recarregar. Ações sem rota na API
+           (editar dados, excluir, ativar/desativar, retirada,
+           convites) valem só na sessão e o aviso diz isso — nada
+           finge que gravou. Sem API (prévia fora do Worker), tudo
+           fica só nesta sessão, com o estado visível na tela inicial. */
+        var API = { online: false, carregando: true, caixaPorCondo: {}, detalheCarregado: {} };
+        function apiFetch(caminho, opcoes){
+          opcoes = opcoes || {};
+          var ctrl = window.AbortController ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+          var init = {
+            method: opcoes.method || "GET",
+            headers: { "content-type": "application/json" },
+            cache: "no-store"
+          };
+          if (opcoes.body !== undefined) init.body = JSON.stringify(opcoes.body);
+          if (ctrl) init.signal = ctrl.signal;
+          return fetch(caminho, init).then(function(r){
+            if (timer) clearTimeout(timer);
+            return r.text().then(function(txt){
+              var dados = null;
+              try { dados = txt ? JSON.parse(txt) : null; } catch (e) {}
+              if (!r.ok) throw new Error((dados && dados.erro) || ("HTTP " + r.status));
+              if (dados === null) throw new Error("resposta vazia da API");
+              return dados;
+            });
+          }, function(e){
+            if (timer) clearTimeout(timer);
+            throw e;
+          });
+        }
+        function apiPost(caminho, body){ return apiFetch(caminho, { method: "POST", body: body }); }
+        function atualizarStatusApi(){
+          var el = $("#api-status"), txt = $("#api-status-text");
+          if (!el || !txt) return;
+          if (API.carregando){
+            el.className = "api-status";
+            txt.textContent = "Conectando ao banco de dados…";
+          } else if (API.online){
+            el.className = "api-status ok";
+            txt.textContent = condominios.length
+              ? "Conectado ao banco de dados — condomínio, administrador, blocos e unidades ficam gravados."
+              : "Conectado ao banco de dados, ainda vazio — cadastre o condomínio e o administrador para começar.";
+          } else {
+            el.className = "api-status off";
+            txt.textContent = "Sem conexão com o banco de dados — cadastros ficam só nesta sessão.";
+          }
+        }
+        /* Aviso de ação que ainda não tem rota na API: vale na sessão,
+           sem fingir gravação. Fora da API, é só o aviso normal. */
+        function toastSessao(msg){
+          toast(API.online ? msg + " Só nesta sessão — ainda não grava no banco." : msg);
+        }
+        function aguardandoConexao(){
+          if (!API.carregando) return false;
+          toast("Conectando ao banco de dados — aguarde um instante e tente de novo.");
+          return true;
+        }
+        function setBusy(btn, busy, texto){
+          if (!btn) return;
+          if (busy){
+            btn.dataset.textoOriginal = btn.textContent;
+            btn.disabled = true;
+            if (texto) btn.textContent = texto;
+          } else {
+            btn.disabled = false;
+            if (btn.dataset.textoOriginal) btn.textContent = btn.dataset.textoOriginal;
+          }
+        }
+        function erroAoGravar(e){
+          toast("Não foi possível gravar no banco: " + (e && e.message ? e.message : e) + ". Confira e tente de novo.");
+        }
+        /* D1 devolve datetime('now') em UTC ("2026-12-20 23:40:00"). */
+        function formatarQuando(valor){
+          if (!valor) return "—";
+          var d = new Date(String(valor).replace(" ", "T") + "Z");
+          if (isNaN(d.getTime())) return String(valor);
+          return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }) + ", " +
+            d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        }
+        function codigoEncomenda(id){
+          var s = String(id);
+          return s.length > 10 ? "ENC-" + s.slice(0, 6).toUpperCase()
+                               : "ENC-" + (1000 + (parseInt(s, 10) || 0));
+        }
+        /* Carga inicial: condomínios do banco e o detalhe (blocos,
+           unidades, encomendas, administradores) filtrado pelo
+           condominio_id. Quem entra pelo link direto de um perfil só
+           baixa o detalhe do condomínio daquele link — os outros
+           clientes não vêm para a sessão do entregador/morador/
+           administrador. Na tela inicial da plataforma o detalhe de
+           todos alimenta os contadores; trocar de condomínio busca o
+           detalhe que faltar. A API ainda não devolve nome/e-mail do
+           administrador nem a caixa: o administrador entra como
+           "Administrador" e a caixa só é identificada quando uma
+           encomenda ou a primeira execução informa o caixa_id. */
+        function buscarDetalhe(condoId){
+          var base = "/api/condominios/" + encodeURIComponent(condoId) + "/";
+          function lista(recurso){
+            return apiFetch(base + recurso).then(function(r){
+              return Array.isArray(r) ? r : [];
+            }, function(){ return []; });
+          }
+          return Promise.all([lista("blocos"), lista("unidades"),
+            lista("encomendas"), lista("administradores")])
+            .then(function(partes){
+              return { blocos: partes[0], unidades: partes[1],
+                       encomendas: partes[2], administradores: partes[3] };
+            });
+        }
+        function popularDetalhe(c, p){
+          ["blocos", "unidades", "encomendas", "administradores"].forEach(function(t){
+            tabelas[t] = tabelas[t].filter(function(r){ return r.condominio_id !== c.id; });
+          });
+          p.blocos.forEach(function(b){
+            tabelas.blocos.push({ id: String(b.id), condominio_id: c.id, nome: b.nome });
+          });
+          p.unidades.forEach(function(u){
+            tabelas.unidades.push({
+              id: String(u.id), condominio_id: c.id, bloco_id: String(u.bloco_id),
+              numero: String(u.numero),
+              status: (u.ativo === 0 || u.ativo === false) ? "inativa" : "ativa",
+              titular: "Sem titular ainda"
+            });
+          });
+          p.administradores.forEach(function(a){
+            var usuarioId = String(a.usuario_id);
+            if (!usuarioPorId(usuarioId)){
+              tabelas.usuarios.push({
+                id: usuarioId, nome: "Administrador", email: "",
+                telefone: "", provedor: "google"
+              });
+            }
+            tabelas.administradores.push({
+              id: c.id + ":" + usuarioId, condominio_id: c.id,
+              usuario_id: usuarioId, papel: a.papel || "administrador",
+              status: "ativo", criado_em: ""
+            });
+          });
+          var caixa = caixaDe(c);
+          var caixaId = null;
+          p.encomendas.forEach(function(e){ if (!caixaId && e.caixa_id) caixaId = String(e.caixa_id); });
+          if (caixaId){
+            API.caixaPorCondo[c.id] = caixaId;
+            if (caixa && caixa.id !== caixaId){
+              tabelas.perifericos.forEach(function(per){
+                if (per.condominio_id === c.id) per.caixa_id = caixaId;
+              });
+              caixa.id = caixaId;
+              caixa.apiCaixaId = caixaId;
+            }
+          }
+          p.encomendas.forEach(function(e){
+            var unidade = unidadePorId(String(e.unidade_id));
+            tabelas.encomendas.push({
+              id: String(e.id), condominio_id: c.id,
+              unidade_id: String(e.unidade_id),
+              caixa_id: e.caixa_id ? String(e.caixa_id) : (caixa ? caixa.id : null),
+              codigo: codigoEncomenda(e.id),
+              destino: unidade ? tagUnidade(unidade) : "—",
+              status: e.status || "aguardando",
+              quando: formatarQuando(e.depositada_em),
+              fotoUrl: null, cor: "#e86a2c",
+              retiradoPor: null,
+              retiradoEm: e.retirada_em ? formatarQuando(e.retirada_em) : null
+            });
+          });
+          API.detalheCarregado[c.id] = true;
+        }
+        function carregarDetalheCondo(c){
+          if (!API.online || !c || API.detalheCarregado[c.id]) return Promise.resolve();
+          API.detalheCarregado[c.id] = true; /* evita busca duplicada */
+          return buscarDetalhe(c.id).then(function(p){
+            popularDetalhe(c, p);
+            atualizarStatusApi();
+            renderAll();
+          });
+        }
+        function carregarDaApi(){
+          apiFetch("/api/condominios").then(function(linhas){
+            if (!Array.isArray(linhas)) throw new Error("resposta inesperada da API");
+            API.online = true;
+            var slugLink = document.documentElement.getAttribute("data-condo");
+            var perfilDireto = document.documentElement.getAttribute("data-perfil-direct");
+            var alvoRow = linhas.filter(function(r){ return r.slug === slugLink; })[0] ||
+              linhas[0] || null;
+            var comDetalhe = perfilDireto
+              ? (alvoRow ? [alvoRow] : [])
+              : linhas;
+            return Promise.all(comDetalhe.map(function(row){
+              return buscarDetalhe(row.id).then(function(p){
+                p.row = row;
+                return p;
+              });
+            })).then(function(pacotes){
+              return { linhas: linhas, pacotes: pacotes, alvoRow: alvoRow };
+            });
+          }).then(function(resultado){
+            Object.keys(tabelas).forEach(function(t){ tabelas[t].length = 0; });
+            API.detalheCarregado = {};
+            resultado.linhas.forEach(function(row){
+              var c = {
+                id: String(row.id), slug: row.slug, nome: row.nome,
+                local: row.endereco ||
+                  [row.cidade, row.uf].filter(Boolean).join(" · ") || "Local a informar",
+                plano: (row.plano === "Plus" || row.plano === "Essencial") ? row.plano : "Essencial",
+                morador_unidade_id: null, perif_atualizado: null
+              };
+              tabelas.condominios.push(c);
+              var caixa = {
+                id: "caixa-" + c.id, condominio_id: c.id,
+                local: "Entrada do condomínio", status: "online",
+                apiCaixaId: null
+              };
+              tabelas.caixas.push(caixa);
+              tabelas.perifericos = tabelas.perifericos.concat(
+                perifericosPadrao(c.id, caixa.id, "−58"));
+            });
+            resultado.pacotes.forEach(function(p){
+              var c = condominios.filter(function(x){ return x.id === String(p.row.id); })[0];
+              if (c) popularDetalhe(c, p);
+            });
+            var alvo = resultado.alvoRow
+              ? condominios.filter(function(c){ return c.id === String(resultado.alvoRow.id); })[0]
+              : null;
+            if (alvo){
+              if (state.administrador || state.morador) state.condoId = alvo.id;
+              else ativarCondo(alvo.slug);
+            }
+          }, function(){
+            API.online = false;
+          }).then(function(){
+            API.carregando = false;
+            atualizarStatusApi();
+            renderAll();
+          });
+        }
 
         /* ---------- navegação ----------
            Cada link já dispara o seu perfil:
@@ -1366,7 +1701,7 @@
           /* O endereço passa a ser o link daquele perfil: abrir esse
              endereço de novo cai direto nele. */
           if (!opts.semEndereco && view !== "home"){
-            try{ window.history.pushState(null, "", "?condo=" + condo().slug + "&perfil=" + view); }catch(e){}
+            try{ if (condo()) window.history.pushState(null, "", "?condo=" + condo().slug + "&perfil=" + view); }catch(e){}
           }
           window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -1390,6 +1725,7 @@
            pela tela inicial nem pela escolha de perfil. */
         var qrBtn = $("#qr-simulate");
         if (qrBtn) qrBtn.addEventListener("click", function(){
+          if (!condo()){ toast("Nenhum condomínio cadastrado ainda."); return; }
           document.documentElement.classList.add("perfil-direct", "perfil-entregador");
           try{ window.history.pushState(null, "", "?condo=" + condo().slug + "&qr=caixa"); }catch(e){}
           travarPerfil("entregador");
@@ -1403,12 +1739,17 @@
           /* tela inicial é da plataforma: soma todos os condomínios */
           $("#hero-condos").textContent = condominios.length;
           $("#hero-condos-label").textContent = condominios.length === 1 ? "condomínio na plataforma" : "condomínios na plataforma";
-          $("#hero-caixas").textContent = condominios.length;
-          $("#hero-caixas-label").textContent = condominios.length === 1 ? "caixa online" : "caixas online";
-          $("#hero-unidades-total").textContent = condominios.reduce(function(t, c){ return t + unidadesDe(c).length; }, 0);
-          $("#hero-aguardando-total").textContent = condominios.reduce(function(t, c){
-            return t + encomendasDe(c).filter(function(e){ return e.status === "aguardando"; }).length;
-          }, 0);
+          $("#hero-caixas").textContent = tabelas.caixas.length;
+          $("#hero-caixas-label").textContent = tabelas.caixas.length === 1 ? "caixa online" : "caixas online";
+          var detalheIncompleto = API.online && condominios.some(function(c){
+            return !API.detalheCarregado[c.id];
+          });
+          $("#hero-unidades-total").textContent = detalheIncompleto ? "—"
+            : condominios.reduce(function(t, c){ return t + unidadesDe(c).length; }, 0);
+          $("#hero-aguardando-total").textContent = detalheIncompleto ? "—"
+            : condominios.reduce(function(t, c){
+                return t + encomendasDe(c).filter(function(e){ return e.status === "aguardando"; }).length;
+              }, 0);
           $("#condos-count").textContent = condominios.length + (condominios.length === 1 ? " condomínio" : " condomínios");
           $("#adm-stat-wait").textContent = n;
           $("#adm-stat-pending").textContent = unidadesDe().filter(function(u){ return u.status === "pendente"; }).length;
@@ -1419,6 +1760,44 @@
 /* ---------- condomínios: trocar, cadastrar, links ---------- */
         function atualizarTextosCondo(){
           var c = condo();
+          var semCondo = !condominios.length;
+          document.body.classList.toggle("sem-condominio", semCondo);
+          /* Sem condomínio cadastrado, a tela inicial é só a primeira
+             execução: sem lista, sem áreas e sem QR de caixa que
+             ainda não existe. */
+          ["condos-head", "condos-lede", "condo-list", "novo-condo-card",
+           "home-perfis", "qr-entry", "home-entries"].forEach(function(id){
+            document.getElementById(id).classList.toggle("hidden", semCondo);
+          });
+          if (!c){
+            document.title = "App de Encomendas — primeira execução";
+            $("#appbar-sub").textContent = "Nenhum condomínio cadastrado ainda";
+            $("#primeira-execucao").classList.remove("hidden");
+            $("#setup-title").textContent = "Cadastre o condomínio e o administrador";
+            $("#setup-text").textContent = "Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo: ele nasce com id próprio, caixa e links dele, e o administrador entra direto no painel para cadastrar blocos e unidades.";
+            $("#primeiro-condo-form").classList.remove("hidden");
+            $("#setup-sem-admin").classList.add("hidden");
+            $$(".entry-condo").forEach(function(el){ el.textContent = "condomínio"; });
+            $("#ent-qr-condo").textContent = "Caixa de encomendas · nenhum condomínio cadastrado";
+            $("#ent-sum-condo").textContent = "—";
+            $("#ent-sum-caixa").textContent = "—";
+            $("#mor-login-condo").textContent = "Nenhum condomínio cadastrado";
+            $("#mor-login-unit").textContent = "a cadastrar";
+            $("#mor-login-titular").textContent = "Titular da unidade";
+            $("#mor-login-morador2").textContent = "Morador 2 da unidade";
+            $("#mor-unit-title").textContent = "Unidade a cadastrar";
+            $("#mor-login-options").classList.add("hidden");
+            $("#mor-login-empty").classList.remove("hidden");
+            $("#adm-setup-title").textContent = "Cadastrar o condomínio e o administrador";
+            $("#adm-setup-lede").textContent = "Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo — depois disso, a entrada é só com a conta Google cadastrada.";
+            $("#adm-setup-condo-fields").classList.remove("hidden");
+            $("#adm-setup-fk-note").classList.add("hidden");
+            $("#adm-setup-existente-field").classList.add("hidden");
+            $("#adm-setup-novo").classList.remove("hidden");
+            $("#adm-setup-submit").textContent = "Cadastrar condomínio e administrador";
+            $("#adm-header-sub").textContent = "Nenhum condomínio cadastrado";
+            return;
+          }
           document.title = "App de Encomendas — " + c.nome;
           $("#appbar-sub").textContent = c.nome + " · caixa de encomendas";
           $("#home-active-nome").textContent = c.nome;
@@ -1438,24 +1817,30 @@
           $("#mor-unit-title").textContent = tag ? "Unidade " + tag : "Unidade a cadastrar";
           $("#mor-login-options").classList.toggle("hidden", !tag);
           $("#mor-login-empty").classList.toggle("hidden", !!tag);
-          /* Primeira execução: sem linha em administradores para este
-             condominio_id, a tela inicial e a área do administrador
-             pedem o cadastro em vez de mostrar entrada. */
+          /* Condomínio cadastrado mas ainda sem linha em
+             administradores para este condominio_id: a tela inicial e
+             a área do administrador pedem o cadastro do administrador
+             em vez de mostrar entrada. */
           var semAdmin = !temAdministrador(c);
           $("#primeira-execucao").classList.toggle("hidden", !semAdmin);
+          $("#primeiro-condo-form").classList.add("hidden");
+          $("#setup-sem-admin").classList.toggle("hidden", !semAdmin);
+          $("#setup-title").textContent = "Cadastre o administrador do " + c.nome;
+          $("#setup-text").textContent = "Este condomínio ainda não tem administrador. Cadastre nome e e-mail da conta Google uma única vez: o vínculo fica gravado para este condomínio, e a mesma pessoa pode administrar outros condomínios depois.";
           $("#adm-entry-go").textContent = semAdmin
             ? "Cadastrar administrador →" : "Entrar como administrador →";
-          $("#setup-condo-nome").textContent = c.nome;
-          $("#setup-condo-fk").textContent = "condominio_id = " + c.id;
-          $("#adm-setup-condo").textContent = c.nome;
+          $("#adm-setup-title").textContent = "Cadastrar o administrador";
+          $("#adm-setup-lede").textContent = "O " + c.nome + " ainda não tem administrador. Cadastre quem vai administrar este condomínio — depois disso, a entrada é só com a conta Google cadastrada.";
+          $("#adm-setup-condo-fields").classList.add("hidden");
+          $("#adm-setup-fk-note").classList.remove("hidden");
           $("#adm-setup-fk").textContent = "condominio_id = " + c.id;
           var eu = usuarioPorId(state.adminUsuarioId);
           $("#adm-header-sub").textContent = c.nome + " · " +
-            (eu ? eu.nome : "administrador") + " · condominio_id " + c.id;
+            (eu ? eu.nome : "administrador");
           /* Administradores já cadastrados podem ser vinculados a outro
              condomínio (mesmo usuario_id, novo condominio_id). */
           var opcoesAdmin = tabelas.usuarios.map(function(u){
-            return '<option value="' + u.id + '">' + esc(u.nome) + ' — ' + esc(u.email) + '</option>';
+            return '<option value="' + u.id + '">' + esc(u.email ? u.nome + ' — ' + u.email : u.nome) + '</option>';
           }).join("");
           var selNovo = $("#novo-condo-admin");
           var valorNovo = selNovo.value;
@@ -1484,28 +1869,34 @@
           atualizarTextosCondo();
           resetEnt();
           renderAll();
+          /* Detalhe ainda não baixado (ex.: veio pelo link de outro
+             condomínio): busca só o deste condominio_id. */
+          carregarDetalheCondo(alvo);
           return true;
         }
         function renderCondoCards(){
           $("#condo-list").innerHTML = condominios.map(function(c){
             var aguard = encomendasDe(c).filter(function(e){ return e.status === "aguardando"; }).length;
-            var selecionado = c.slug === condo().slug;
-            var status = statusCondo(c);
+            var selecionado = !!condo() && c.slug === condo().slug;
+            var detalheOk = !API.online || !!API.detalheCarregado[c.id];
+            var status = detalheOk ? statusCondo(c) : "—";
             var admins = adminsDe(c);
             return '<div class="card condo-card' + (selecionado ? " selected" : "") + '">' +
               '<div class="row" style="align-items:flex-start"><h3 class="grow">' + esc(c.nome) + '</h3>' +
-              '<span class="badge ' + (status === "Ativo" ? "badge-ok" : "badge-warn") + '">' + status + '</span></div>' +
+              '<span class="badge ' + (status === "Ativo" ? "badge-ok" : status === "—" ? "badge-neutral" : "badge-warn") + '">' + status + '</span></div>' +
               '<p class="condo-meta">' + esc(c.local) + ' · caixa: ' + esc(localCaixa(c).toLowerCase()) + '</p>' +
               '<div class="row"><span class="badge badge-neutral">Plano ' + esc(c.plano) + '</span>' +
               '<span class="badge badge-neutral"><span class="dot" aria-hidden="true"></span>Caixa online</span>' +
-              (admins.length
+              (!detalheOk
+                ? '<span class="badge badge-neutral">Detalhes ao selecionar</span>'
+                : admins.length
                 ? '<span class="badge badge-ok">Administrador: ' + esc(admins.map(function(a){ return a.usuario.nome; }).join(", ")) + '</span>'
                 : '<span class="badge badge-warn">Sem administrador — primeira execução</span>') + '</div>' +
               '<div class="condo-slug mono">condominios.id = ' + c.id + ' · ?condo=' + esc(c.slug) + '</div>' +
               '<div class="condo-stats">' +
-                '<div><b>' + aguard + '</b><span>aguardando</span></div>' +
-                '<div><b>' + unidadesDe(c).length + '</b><span>unidades</span></div>' +
-                '<div><b>' + blocosDe(c).length + '</b><span>' + (blocosDe(c).length === 1 ? "bloco" : "blocos") + '</span></div>' +
+                '<div><b>' + (detalheOk ? aguard : "—") + '</b><span>aguardando</span></div>' +
+                '<div><b>' + (detalheOk ? unidadesDe(c).length : "—") + '</b><span>unidades</span></div>' +
+                '<div><b>' + (detalheOk ? blocosDe(c).length : "—") + '</b><span>' + (blocosDe(c).length === 1 ? "bloco" : "blocos") + '</span></div>' +
               '</div>' +
               '<div class="condo-actions">' +
                 (selecionado
@@ -1540,37 +1931,151 @@
           while (condominios.some(function(c){ return c.slug === slug; })) slug = base + "-" + (i++);
           return slug;
         }
+        /* O condomínio nasce com id próprio; caixa e periféricos já
+           nascem referenciando esse id em condominio_id. */
+        function criarCondominio(nome, local, caixaLocal, plano, idsApi){
+          idsApi = idsApi || {};
+          var novo = {
+            id: idsApi.condominioId ? String(idsApi.condominioId) : novoId("condominio"),
+            slug: idsApi.slug || slugify(nome), nome: nome,
+            local: local || "Local a informar", plano: plano || "Essencial",
+            morador_unidade_id: null, perif_atualizado: null
+          };
+          condominios.push(novo);
+          var caixa = { id: idsApi.caixaId ? String(idsApi.caixaId) : novoId("caixa"),
+            condominio_id: novo.id,
+            local: caixaLocal || "Entrada do condomínio", status: "online",
+            apiCaixaId: idsApi.caixaId ? String(idsApi.caixaId) : null };
+          tabelas.caixas.push(caixa);
+          tabelas.perifericos = tabelas.perifericos.concat(perifericosPadrao(novo.id, caixa.id, "−58"));
+          return novo;
+        }
+        /* Primeira execução: cadastra o condomínio e o administrador
+           juntos — na API, a caixa nasce na mesma operação — e já
+           entra no painel, na aba Cadastro. */
+        function submeterPrimeiroCadastro(v, btn){
+          if (aguardandoConexao()) return;
+          if (!v.condoNome){ toast("Escreva o nome do condomínio."); $(v.focoCondo).focus(); return; }
+          if (!v.adminNome){ toast("Escreva o nome completo do administrador."); $(v.focoAdmin).focus(); return; }
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)){
+            toast("Escreva um e-mail válido da conta Google."); $(v.focoEmail).focus(); return;
+          }
+          function concluir(novo, usuario){
+            ativarCondo(novo.slug);
+            registrarAbertura("<b>" + esc(usuario.nome) + "</b> cadastrou o condomínio <b>" +
+              esc(novo.nome) + "</b> e entrou como administrador");
+            atualizarStatusApi();
+            go("administrador");
+            entrarComoAdministrador(usuario,
+              novo.nome + (API.online ? " cadastrado e gravado no banco, com caixa criada, " : " cadastrado, ") +
+              "com " + usuario.nome + " como administrador. Cadastre o primeiro bloco para começar.");
+          }
+          if (!API.online){
+            var novoLocal = criarCondominio(v.condoNome, v.local, v.caixa, v.plano);
+            var rLocal = cadastrarAdministrador(novoLocal.id, v.adminNome, v.email, v.telefone);
+            concluir(novoLocal, rLocal.usuario);
+            return;
+          }
+          var slug = slugify(v.condoNome);
+          setBusy(btn, true, "Cadastrando…");
+          apiPost("/api/primeira-execucao", {
+            condominio: {
+              nome: v.condoNome, slug: slug, endereco: v.local || null,
+              plano: v.plano, caixa_local: v.caixa || null
+            },
+            administrador: {
+              nome: v.adminNome, email: v.email.toLowerCase(),
+              telefone: v.telefone || null
+            }
+          }).then(function(r){
+            if (r.caixa_id) API.caixaPorCondo[String(r.condominio_id)] = String(r.caixa_id);
+            var novo = criarCondominio(v.condoNome, v.local, v.caixa, v.plano, {
+              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug
+            });
+            var reg = cadastrarAdministrador(novo.id, v.adminNome, v.email, v.telefone, r.usuario_id);
+            API.detalheCarregado[novo.id] = true;
+            concluir(novo, reg.usuario);
+          }, erroAoGravar).then(function(){ setBusy(btn, false); });
+        }
+        $("#primeiro-condo-form").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          submeterPrimeiroCadastro({
+            condoNome: $("#primeiro-condo-nome").value.trim(),
+            local: $("#primeiro-condo-local").value.trim(),
+            caixa: $("#primeiro-condo-caixa").value.trim(),
+            plano: $("#primeiro-condo-plano").value,
+            adminNome: $("#primeiro-admin-nome").value.trim(),
+            email: $("#primeiro-admin-email").value.trim(),
+            telefone: $("#primeiro-admin-telefone").value.trim(),
+            focoCondo: "#primeiro-condo-nome",
+            focoAdmin: "#primeiro-admin-nome",
+            focoEmail: "#primeiro-admin-email"
+          }, ev.target.querySelector('[type="submit"]'));
+        });
         $("#novo-condo-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          if (aguardandoConexao()) return;
           var nome = $("#novo-condo-nome").value.trim();
           if (!nome){ toast("Escreva o nome do condomínio."); $("#novo-condo-nome").focus(); return; }
           var local = $("#novo-condo-local").value.trim() || "Local a informar";
           var caixaLocal = $("#novo-condo-caixa").value.trim() || "Entrada do condomínio";
           var plano = $("#novo-condo-plano").value;
           var adminSel = $("#novo-condo-admin").value;
-          /* O condomínio nasce com id próprio; caixa e periféricos já
-             nascem referenciando esse id em condominio_id. */
-          var novo = {
-            id: novoId("condominio"), slug: slugify(nome), nome: nome,
-            local: local, plano: plano,
-            morador_unidade_id: null, perif_atualizado: null
-          };
-          condominios.push(novo);
-          var caixa = { id: novoId("caixa"), condominio_id: novo.id, local: caixaLocal, status: "online" };
-          tabelas.caixas.push(caixa);
-          tabelas.perifericos = tabelas.perifericos.concat(perifericosPadrao(novo.id, caixa.id, "−60"));
-          var adminVinculado = adminSel ? usuarioPorId(+adminSel) : null;
-          if (adminVinculado) vincularAdministrador(novo.id, adminVinculado);
-          ev.target.reset();
-          ativarCondo(novo.slug);
-          registrarAbertura("<b>Plataforma</b> cadastrou o condomínio <b>" + esc(nome) +
-            "</b> (condominio_id " + novo.id + ")" +
-            (adminVinculado ? " com o administrador <b>" + esc(adminVinculado.nome) + "</b> vinculado" : ""));
-          renderAll();
-          toast(adminVinculado
-            ? nome + " cadastrado (condominio_id " + novo.id + "), com " + adminVinculado.nome + " como administrador."
-            : nome + " cadastrado (condominio_id " + novo.id + "), sem administrador. A primeira execução dele pede o cadastro do administrador.");
-          $("#home-perfis").scrollIntoView({ block:"start", behavior:"smooth" });
+          var adminVinculado = adminSel ? usuarioPorId(adminSel) : null;
+          var form = ev.target;
+          function concluir(novo, admin){
+            form.reset();
+            ativarCondo(novo.slug);
+            registrarAbertura("<b>Plataforma</b> cadastrou o condomínio <b>" + esc(nome) + "</b>" +
+              (admin ? " com o administrador <b>" + esc(admin.nome) + "</b> vinculado" : ""));
+            atualizarStatusApi();
+            renderAll();
+            toast(admin
+              ? nome + (API.online ? " cadastrado e gravado no banco, com caixa criada, " : " cadastrado, ") +
+                "com " + admin.nome + " como administrador."
+              : nome + " cadastrado, sem administrador. A primeira execução dele pede o cadastro do administrador.");
+            $("#home-perfis").scrollIntoView({ block:"start", behavior:"smooth" });
+          }
+          if (!API.online){
+            var novoLocal = criarCondominio(nome, local, caixaLocal, plano);
+            if (adminVinculado) vincularAdministrador(novoLocal.id, adminVinculado);
+            concluir(novoLocal, adminVinculado);
+            return;
+          }
+          /* Na API o condomínio nasce junto do administrador e da
+             caixa: sem administrador selecionado, não há gravação. */
+          if (!adminVinculado){
+            toast("Selecione um administrador já cadastrado: no banco, o condomínio nasce com administrador e caixa.");
+            $("#novo-condo-admin").focus();
+            return;
+          }
+          if (!adminVinculado.email){
+            toast("Este administrador ainda não tem e-mail aqui. Cadastre o condomínio com um administrador com e-mail.");
+            $("#novo-condo-admin").focus();
+            return;
+          }
+          var slug = slugify(nome);
+          var btn = form.querySelector('[type="submit"]');
+          setBusy(btn, true, "Cadastrando…");
+          apiPost("/api/primeira-execucao", {
+            condominio: {
+              nome: nome, slug: slug, endereco: local,
+              plano: plano, caixa_local: caixaLocal
+            },
+            administrador: {
+              nome: adminVinculado.nome, email: adminVinculado.email,
+              telefone: adminVinculado.telefone || null
+            }
+          }).then(function(r){
+            if (r.caixa_id) API.caixaPorCondo[String(r.condominio_id)] = String(r.caixa_id);
+            var novo = criarCondominio(nome, local, caixaLocal, plano, {
+              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug
+            });
+            var reg = cadastrarAdministrador(novo.id, adminVinculado.nome,
+              adminVinculado.email, adminVinculado.telefone, r.usuario_id);
+            API.detalheCarregado[novo.id] = true;
+            concluir(novo, reg.usuario);
+          }, erroAoGravar).then(function(){ setBusy(btn, false); });
         });
 
         /* ----- administrador: dados e links do condomínio ----- */
@@ -1584,6 +2089,7 @@
         }
         function preencherCondoForm(){
           var c = condo();
+          if (!c) return;
           $("#adm-condo-nome").value = c.nome;
           $("#adm-condo-local").value = c.local;
           $("#adm-condo-caixa").value = localCaixa(c);
@@ -1612,6 +2118,7 @@
         }
         $("#adm-condo-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          if (!condo()) return;
           var nome = $("#adm-condo-nome").value.trim();
           if (!nome){ toast("Escreva o nome do condomínio."); return; }
           condo().nome = nome;
@@ -1622,7 +2129,7 @@
           atualizarTextosCondo();
           preencherCondoForm();
           renderAll();
-          toast("Dados do condomínio salvos.");
+          toastSessao("Dados do condomínio salvos.");
         });
 
         /* ----- administradores e tabelas deste condominio_id ----- */
@@ -1648,7 +2155,7 @@
           }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum administrador vinculado a este condomínio ainda.</div>';
           $$("[data-del-admin]").forEach(function(btn){
             btn.addEventListener("click", function(){
-              var vinculoId = +btn.getAttribute("data-del-admin");
+              var vinculoId = btn.getAttribute("data-del-admin");
               var vinculo = tabelas.administradores.filter(function(x){ return x.id === vinculoId; })[0];
               if (!vinculo) return;
               var u = usuarioPorId(vinculo.usuario_id);
@@ -1656,7 +2163,7 @@
               registrarAbertura("<b>Administrador</b> removeu o vínculo de <b>" +
                 esc(u ? u.nome : "administrador") + "</b> com este condomínio");
               renderAll(); preencherCondoForm();
-              toast("Vínculo removido: " + (u ? u.nome : "") + " não administra mais o " + condo().nome + ".");
+              toastSessao("Vínculo removido: " + (u ? u.nome : "") + " não administra mais o " + condo().nome + ".");
             });
           });
         }
@@ -1684,6 +2191,7 @@
         }
         $("#adm-admin-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          if (!condo()) return;
           var nome = $("#adm-admin-nome").value.trim();
           var email = $("#adm-admin-email").value.trim();
           if (!nome){ toast("Escreva o nome do administrador."); $("#adm-admin-nome").focus(); return; }
@@ -1699,9 +2207,9 @@
           registrarAbertura("<b>Administrador</b> vinculou <b>" + esc(r.usuario.nome) +
             "</b> como administrador deste condomínio");
           renderAll(); preencherCondoForm();
-          toast(r.novoUsuario
-            ? r.usuario.nome + " cadastrado e vinculado ao " + condo().nome + " (condominio_id " + condo().id + ")."
-            : r.usuario.nome + " já existia e foi vinculado também ao " + condo().nome + " (condominio_id " + condo().id + ").");
+          toastSessao(r.novoUsuario
+            ? r.usuario.nome + " cadastrado e vinculado ao " + condo().nome + "."
+            : r.usuario.nome + " já existia e foi vinculado também ao " + condo().nome + ".");
         });
 
                 /* ---------- entregador ----------
@@ -1734,7 +2242,7 @@
           }).join("") : '<p class="muted" style="margin:0">Nenhum bloco cadastrado ainda neste condomínio.</p>';
           $$("#ent-blocos button").forEach(function(btn){
             btn.addEventListener("click", function(){
-              state.ent.blocoId = +btn.getAttribute("data-bloco");
+              state.ent.blocoId = btn.getAttribute("data-bloco");
               state.ent.unidadeId = null;
               clearTimeout(entAdvanceTimer);
               renderEntOptions();
@@ -1751,7 +2259,7 @@
           }).join("") : '<p class="muted" style="margin:0;grid-column:1/-1">Nenhuma unidade disponível para entrega ainda. O administrador cadastra blocos e unidades no painel dele.</p>';
           $$("#ent-units button").forEach(function(b){
             b.addEventListener("click", function(){
-              state.ent.unidadeId = +b.getAttribute("data-unit");
+              state.ent.unidadeId = b.getAttribute("data-unit");
               renderUnits();
               /* Poucos cliques: tocar na unidade já passa para a foto,
                  sem botão de continuar. A pausa curta só mostra a escolha
@@ -1817,56 +2325,88 @@
           var f = ev.target.files && ev.target.files[0];
           if (!f) return;
           state.ent.fotoUrl = URL.createObjectURL(f);
+          state.ent.fotoFile = f;
           state.ent.fotoExemplo = false;
           renderVf();
           setTimeout(irParaConfirmar, 250);
         });
         $("#ent-example").addEventListener("click", function(){
-          state.ent.fotoUrl = null; state.ent.fotoExemplo = true; renderVf();
+          state.ent.fotoUrl = null; state.ent.fotoFile = null; state.ent.fotoExemplo = true; renderVf();
           irParaConfirmar();
         });
         $("#ent-back-2").addEventListener("click", function(){ entStep(2, true); });
         $("#ent-confirm").addEventListener("click", function(){
+          if (aguardandoConexao()) return;
           var unidade = unidadePorId(state.ent.unidadeId);
-          if (!unidade) return;
+          if (!unidade || !condo()) return;
           var caixa = caixaDe();
+          var condoId = condo().id;
+          var btn = this;
           /* A encomenda nasce referenciando o condomínio, a unidade e
              a caixa pelos ids deles. */
-          var encId = novoId("encomenda");
-          var enc = {
-            id: encId,
-            condominio_id: condo().id,
-            unidade_id: unidade.id,
-            caixa_id: caixa ? caixa.id : null,
-            codigo: "ENC-" + (1000 + encId),
-            destino: tagUnidade(unidade),
-            status: "aguardando", quando: agora(), fotoUrl: state.ent.fotoUrl,
-            cor: "#e86a2c", retiradoPor: null, retiradoEm: null
-          };
-          tabelas.encomendas.unshift(enc);
-          tabelas.notificacoes.unshift({
-            id: novoId("notificacao"),
-            condominio_id: condo().id,
-            encomenda_id: enc.id,
-            unidade_id: unidade.id,
-            canal: "app e WhatsApp",
-            status: "enviada",
-            quando: agora()
+          function registrar(encId){
+            var enc = {
+              id: String(encId),
+              condominio_id: condoId,
+              unidade_id: unidade.id,
+              caixa_id: caixa ? caixa.id : null,
+              codigo: codigoEncomenda(encId),
+              destino: tagUnidade(unidade),
+              status: "aguardando", quando: agora(), fotoUrl: state.ent.fotoUrl,
+              cor: "#e86a2c", retiradoPor: null, retiradoEm: null
+            };
+            tabelas.encomendas.unshift(enc);
+            tabelas.notificacoes.unshift({
+              id: novoId("notificacao"),
+              condominio_id: condoId,
+              encomenda_id: enc.id,
+              unidade_id: unidade.id,
+              canal: "app e WhatsApp",
+              status: "enviada",
+              quando: agora()
+            });
+            [1,2,3].forEach(function(i){ $("#ent-p" + i).classList.add("hidden"); });
+            $("#ent-steps").classList.add("hidden");
+            $("#ent-done").classList.remove("hidden");
+            $("#ent-done-text").textContent = "Os moradores da unidade " + enc.destino + " do " + condo().nome + " foram avisados com a foto e já podem abrir a caixa pelo aplicativo.";
+            $("#ent-done-code").textContent = enc.codigo + " · " + enc.destino + " · " + agora();
+            renderAll();
+            toast(API.online
+              ? "Depósito gravado no banco para " + enc.destino + "."
+              : "Depósito registrado para " + enc.destino + ".");
+          }
+          if (!API.online){ registrar(novoId("encomenda")); return; }
+          var caixaId = API.caixaPorCondo[condoId] || (caixa && caixa.apiCaixaId) || null;
+          if (!caixaId){
+            /* A API exige o caixa_id e ainda não lista as caixas:
+               sem ele, não finge depósito gravado. */
+            toast("Não foi possível registrar no banco: a caixa deste condomínio não foi identificada. Avise o administrador.");
+            return;
+          }
+          setBusy(btn, true, "Registrando…");
+          var fotoBase64 = new Promise(function(resolve){
+            if (!state.ent.fotoFile){ resolve(null); return; }
+            var leitor = new FileReader();
+            leitor.onload = function(){
+              resolve(String(leitor.result).split(",")[1] || null);
+            };
+            leitor.onerror = function(){ resolve(null); };
+            leitor.readAsDataURL(state.ent.fotoFile);
           });
-          [1,2,3].forEach(function(i){ $("#ent-p" + i).classList.add("hidden"); });
-          $("#ent-steps").classList.add("hidden");
-          $("#ent-done").classList.remove("hidden");
-          $("#ent-done-text").textContent = "Os moradores da unidade " + enc.destino + " do " + condo().nome + " foram avisados com a foto e já podem abrir a caixa pelo aplicativo.";
-          $("#ent-done-code").textContent = enc.codigo + " · " + enc.destino + " · " + agora();
-          renderAll();
-          toast("Depósito registrado para " + enc.destino + ".");
+          fotoBase64.then(function(base64){
+            return apiPost("/api/condominios/" + encodeURIComponent(condoId) + "/encomendas", {
+              caixa_id: caixaId, unidade_id: unidade.id, foto_base64: base64
+            });
+          }).then(function(r){
+            registrar(r.id);
+          }, erroAoGravar).then(function(){ setBusy(btn, false); });
         });
         function resetEnt(){
           clearTimeout(entAdvanceTimer);
           var primeiro = blocosComUnidades()[0] || blocosDe()[0] || null;
           state.ent.blocoId = primeiro ? primeiro.id : null;
           state.ent.unidadeId = null;
-          state.ent.fotoUrl = null; state.ent.fotoExemplo = true;
+          state.ent.fotoUrl = null; state.ent.fotoFile = null; state.ent.fotoExemplo = true;
           renderEntOptions(); entStep(1);
         }
         $("#ent-again").addEventListener("click", resetEnt);
@@ -1932,7 +2472,7 @@
           $("#mor-enc-list").innerHTML = minhas.length ? minhas.map(encRowMorador).join("") :
             '<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><div>Nenhuma encomenda aguardando.<br />Quando o entregador depositar, o aviso com foto aparece aqui.</div></div>';
           $$("[data-open]").forEach(function(b){
-            b.addEventListener("click", function(){ abrirModal(+b.getAttribute("data-open")); });
+            b.addEventListener("click", function(){ abrirModal(b.getAttribute("data-open")); });
           });
 
           var pessoas = moradoresDaUnidade(minhaUnidade);
@@ -1958,18 +2498,18 @@
           }).join("");
           $$("[data-revoke]").forEach(function(b){
             b.addEventListener("click", function(){
-              var p = tabelas.moradores.filter(function(x){ return x.id === +b.getAttribute("data-revoke"); })[0];
+              var p = tabelas.moradores.filter(function(x){ return x.id === b.getAttribute("data-revoke"); })[0];
               if (!p) return;
               p.status = "revogado";
               registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> revogou o acesso de " + esc(p.nome), minhaUnidade);
-              renderAll(); toast("Acesso revogado: " + p.nome + ".");
+              renderAll(); toastSessao("Acesso revogado: " + p.nome + ".");
             });
           });
           $$("[data-restore]").forEach(function(b){
             b.addEventListener("click", function(){
-              var p = tabelas.moradores.filter(function(x){ return x.id === +b.getAttribute("data-restore"); })[0];
+              var p = tabelas.moradores.filter(function(x){ return x.id === b.getAttribute("data-restore"); })[0];
               if (!p) return;
-              p.status = "ativo"; renderAll(); toast("Acesso reativado: " + p.nome + ".");
+              p.status = "ativo"; renderAll(); toastSessao("Acesso reativado: " + p.nome + ".");
             });
           });
           $("#mor-invite-zone").classList.toggle("hidden", !titular);
@@ -1991,7 +2531,7 @@
           registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> convidou " + esc(v) + " para a unidade", unidade);
           $("#mor-invite-input").value = "";
           renderAll();
-          toast("Convite criado para " + v + ".");
+          toastSessao("Convite criado para " + v + ".");
         });
         function logItem(a){
           return '<li><span class="bullet" aria-hidden="true"></span><span>' + a.texto + '</span><span class="when">' + a.quando + '</span></li>';
@@ -2073,7 +2613,7 @@
           var codigo = enc ? enc.codigo : abrindoId;
           fecharModal();
           renderAll();
-          toast("Retirada registrada: " + codigo + ", por " + moradorNome() + ".");
+          toastSessao("Retirada registrada: " + codigo + ", por " + moradorNome() + ".");
         });
 
         /* ---------- administrador ----------
@@ -2121,19 +2661,19 @@
             : "Entrou como administrador do " + condo().nome + ". Cadastre o primeiro bloco para começar."));
         }
         function renderAdmEntrada(){
-          var semAdmin = !temAdministrador();
+          var semAdmin = !condo() || !temAdministrador();
           $("#adm-setup").classList.toggle("hidden", !semAdmin || state.administrador);
           $("#adm-login").classList.toggle("hidden", semAdmin || state.administrador);
           if (semAdmin || state.administrador) return;
           $("#adm-login-options").innerHTML = adminsDe().map(function(a){
             return '<button class="g-btn" data-adm-login="' + a.usuario.id + '">' + GOOGLE_SVG +
               '<span><b>' + esc(a.usuario.nome) + ' — administrador</b>' +
-              '<span>' + esc(a.usuario.email) + ' · ' + esc(condo().nome) +
-              ' · condominio_id ' + condo().id + '</span></span></button>';
+              '<span>' + esc([a.usuario.email, condo().nome].filter(Boolean).join(" · ")) +
+              '</span></span></button>';
           }).join("");
           $$("[data-adm-login]").forEach(function(b){
             b.addEventListener("click", function(){
-              var usuario = usuarioPorId(+b.getAttribute("data-adm-login"));
+              var usuario = usuarioPorId(b.getAttribute("data-adm-login"));
               if (usuario) entrarComoAdministrador(usuario);
             });
           });
@@ -2145,15 +2685,31 @@
         });
         $("#adm-setup-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          if (!condo()){
+            submeterPrimeiroCadastro({
+              condoNome: $("#adm-setup-condo-nome").value.trim(),
+              local: $("#adm-setup-condo-local").value.trim(),
+              caixa: $("#adm-setup-condo-caixa").value.trim(),
+              plano: $("#adm-setup-condo-plano").value,
+              adminNome: $("#adm-setup-nome").value.trim(),
+              email: $("#adm-setup-email").value.trim(),
+              telefone: $("#adm-setup-telefone").value.trim(),
+              focoCondo: "#adm-setup-condo-nome",
+              focoAdmin: "#adm-setup-nome",
+              focoEmail: "#adm-setup-email"
+            }, ev.target.querySelector('[type="submit"]'));
+            return;
+          }
           var existenteId = $("#adm-setup-existente").value;
           if (existenteId){
-            var existente = usuarioPorId(+existenteId);
+            var existente = usuarioPorId(existenteId);
             if (!existente){ toast("Escolha um administrador já cadastrado."); return; }
             vincularAdministrador(condo().id, existente);
-            registrarAbertura("<b>" + esc(existente.nome) + "</b> foi vinculado como administrador deste condomínio (condominio_id " + condo().id + ")");
+            registrarAbertura("<b>" + esc(existente.nome) + "</b> foi vinculado como administrador deste condomínio");
             ev.target.reset();
             entrarComoAdministrador(existente,
-              existente.nome + " vinculado ao " + condo().nome + " (condominio_id " + condo().id + ")." +
+              existente.nome + " vinculado ao " + condo().nome + "." +
+              (API.online ? " Só nesta sessão — ainda não grava no banco." : "") +
               (blocosDe().length ? "" : " Cadastre o primeiro bloco para começar."));
             return;
           }
@@ -2165,12 +2721,12 @@
             toast("Escreva um e-mail válido da conta Google."); $("#adm-setup-email").focus(); return;
           }
           var r = cadastrarAdministrador(condo().id, nome, email, telefone);
-          registrarAbertura("<b>" + esc(r.usuario.nome) + "</b> foi cadastrado como administrador deste condomínio (condominio_id " + condo().id + ")");
+          registrarAbertura("<b>" + esc(r.usuario.nome) + "</b> foi cadastrado como administrador deste condomínio");
           ev.target.reset();
           entrarComoAdministrador(r.usuario,
             (r.novoUsuario ? "Administrador cadastrado: " : "Administrador vinculado: ") +
-            r.usuario.nome + " · " + condo().nome +
-            " (condominio_id " + condo().id + ")." +
+            r.usuario.nome + " · " + condo().nome + "." +
+            (API.online ? " Só nesta sessão — ainda não grava no banco." : "") +
             (blocosDe().length ? "" : " Cadastre o primeiro bloco para começar."));
         });
         $("#adm-logout").addEventListener("click", function(){
@@ -2189,64 +2745,111 @@
         /* ----- cadastro: blocos ----- */
         $("#adm-bloco-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          if (aguardandoConexao() || !condo()) return;
           var nome = $("#adm-bloco-input").value.trim().toUpperCase();
           if (!nome){ toast("Escreva o nome do bloco."); return; }
           if (blocosDe().some(function(b){ return b.nome.toUpperCase() === nome; })){
             toast("O bloco " + nome + " já está cadastrado neste condomínio."); return;
           }
-          var bloco = { id: novoId("bloco"), condominio_id: condo().id, nome: nome };
-          tabelas.blocos.push(bloco);
-          $("#adm-bloco-input").value = "";
-          registrarAdm("<b>Administrador</b> cadastrou o bloco <b>" + esc(nome) + "</b>");
-          renderAll();
-          $("#adm-unidade-bloco").value = String(bloco.id);
-          toast("Bloco " + nome + " cadastrado. Agora cadastre as unidades dele.");
-          $("#adm-unidade-input").focus();
+          var condoId = condo().id;
+          function concluir(bloco){
+            tabelas.blocos.push(bloco);
+            $("#adm-bloco-input").value = "";
+            registrarAdm("<b>Administrador</b> cadastrou o bloco <b>" + esc(nome) + "</b>");
+            renderAll();
+            $("#adm-unidade-bloco").value = String(bloco.id);
+            toast(API.online
+              ? "Bloco " + nome + " gravado no banco. Agora cadastre as unidades dele."
+              : "Bloco " + nome + " cadastrado. Agora cadastre as unidades dele.");
+            $("#adm-unidade-input").focus();
+          }
+          if (!API.online){
+            concluir({ id: novoId("bloco"), condominio_id: condoId, nome: nome });
+            return;
+          }
+          var btn = ev.target.querySelector('[type="submit"]');
+          setBusy(btn, true, "Adicionando…");
+          apiPost("/api/condominios/" + encodeURIComponent(condoId) + "/blocos", { nome: nome })
+            .then(function(r){
+              concluir({ id: String(r.id), condominio_id: condoId, nome: nome });
+            }, erroAoGravar)
+            .then(function(){ setBusy(btn, false); });
         });
 
         /* ----- cadastro: unidades (uma ou várias separadas por vírgula) ----- */
         $("#adm-unidade-form").addEventListener("submit", function(ev){
           ev.preventDefault();
-          var bloco = blocoPorId(+$("#adm-unidade-bloco").value);
+          if (aguardandoConexao() || !condo()) return;
+          var bloco = blocoPorId($("#adm-unidade-bloco").value);
           if (!bloco || bloco.condominio_id !== condo().id){ toast("Cadastre um bloco primeiro."); return; }
           var numeros = $("#adm-unidade-input").value.split(/[,;\s]+/)
             .map(function(s){ return s.trim().toUpperCase(); })
             .filter(Boolean);
           if (!numeros.length){ toast("Escreva o número da unidade."); return; }
-          var adicionadas = [], repetidas = [], invalidas = [];
+          var condoId = condo().id;
+          var adicionadas = [], repetidas = [], invalidas = [], candidatas = [];
           numeros.forEach(function(numero){
             if (!/^[A-Z0-9-]{1,8}$/.test(numero)){ invalidas.push(numero); return; }
-            if (unidadesDe().some(function(u){ return u.bloco_id === bloco.id && u.numero === numero; })){
+            if (unidadesDe().some(function(u){ return u.bloco_id === bloco.id && u.numero === numero; }) ||
+                candidatas.indexOf(numero) !== -1){
               repetidas.push(numero); return;
             }
+            candidatas.push(numero);
+          });
+          function gravarLocal(numero, id){
             tabelas.unidades.push({
-              id: novoId("unidade"), condominio_id: condo().id, bloco_id: bloco.id,
+              id: String(id), condominio_id: condoId, bloco_id: bloco.id,
               numero: numero, status: "ativa", titular: "Sem titular ainda"
             });
             adicionadas.push(bloco.nome + "-" + numero);
-          });
-          if (adicionadas.length){
-            registrarAdm("<b>Administrador</b> cadastrou " +
-              (adicionadas.length === 1 ? "a unidade <b>" + esc(adicionadas[0]) + "</b>"
-                                        : adicionadas.length + " unidades no bloco <b>" + esc(bloco.nome) + "</b>"));
-            $("#adm-unidade-input").value = "";
           }
-          renderAll();
-          if (adicionadas.length && !repetidas.length && !invalidas.length){
-            toast(adicionadas.length === 1
-              ? "Unidade " + adicionadas[0] + " cadastrada e ativa para o entregador."
-              : adicionadas.length + " unidades cadastradas no bloco " + bloco.nome + ".");
-          } else if (adicionadas.length){
-            toast(adicionadas.length + " cadastrada(s); ignoradas: " + repetidas.concat(invalidas).join(", ") + ".");
-          } else if (repetidas.length){
-            toast("Já cadastrada(s) neste bloco: " + repetidas.join(", ") + ".");
-          } else {
-            toast("Número inválido: " + invalidas.join(", ") + ". Use letras, números ou hífen.");
+          function concluir(){
+            if (adicionadas.length){
+              registrarAdm("<b>Administrador</b> cadastrou " +
+                (adicionadas.length === 1 ? "a unidade <b>" + esc(adicionadas[0]) + "</b>"
+                                          : adicionadas.length + " unidades no bloco <b>" + esc(bloco.nome) + "</b>"));
+              $("#adm-unidade-input").value = "";
+            }
+            renderAll();
+            if (adicionadas.length && !repetidas.length && !invalidas.length){
+              toast(adicionadas.length === 1
+                ? "Unidade " + adicionadas[0] + (API.online
+                    ? " gravada no banco e ativa para o entregador."
+                    : " cadastrada e ativa para o entregador.")
+                : adicionadas.length + " unidades " + (API.online ? "gravadas no banco " : "cadastradas ") +
+                  "no bloco " + bloco.nome + ".");
+            } else if (adicionadas.length){
+              toast(adicionadas.length + " cadastrada(s); ignoradas: " + repetidas.concat(invalidas).join(", ") + ".");
+            } else if (repetidas.length){
+              toast("Já cadastrada(s) neste bloco: " + repetidas.join(", ") + ".");
+            } else {
+              toast("Número inválido: " + invalidas.join(", ") + ". Use letras, números ou hífen.");
+            }
           }
+          if (!API.online || !candidatas.length){
+            candidatas.forEach(function(numero){ gravarLocal(numero, novoId("unidade")); });
+            concluir();
+            return;
+          }
+          var btn = ev.target.querySelector('[type="submit"]');
+          setBusy(btn, true, "Cadastrando…");
+          /* Uma gravação por unidade, em sequência: as que o banco
+             recusar entram nas ignoradas, sem perder as demais. */
+          candidatas.reduce(function(cadeia, numero){
+            return cadeia.then(function(){
+              return apiPost("/api/condominios/" + encodeURIComponent(condoId) + "/unidades",
+                { bloco_id: bloco.id, numero: numero })
+                .then(function(r){ gravarLocal(numero, r.id); },
+                      function(){ repetidas.push(numero); });
+            });
+          }, Promise.resolve())
+            .then(concluir)
+            .then(function(){ setBusy(btn, false); });
         });
 
         /* ----- periféricos: atualizar leitura ----- */
         $("#adm-perif-refresh").addEventListener("click", function(){
+          if (!condo()) return;
           condo().perif_atualizado = agora();
           var esp = perifericosDe().filter(function(p){ return p.nome === "ESP32"; })[0];
           if (esp) esp.leitura = "heartbeat agora mesmo";
@@ -2338,11 +2941,11 @@
           }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum bloco cadastrado ainda.<br /><span class="small">Use o formulário acima para cadastrar o primeiro.</span></div>';
           $$("[data-del-bloco]").forEach(function(btn){
             btn.addEventListener("click", function(){
-              var b = blocoPorId(+btn.getAttribute("data-del-bloco"));
+              var b = blocoPorId(btn.getAttribute("data-del-bloco"));
               if (!b) return;
               tabelas.blocos = tabelas.blocos.filter(function(x){ return x.id !== b.id; });
               registrarAdm("<b>Administrador</b> excluiu o bloco <b>" + esc(b.nome) + "</b>");
-              renderAll(); toast("Bloco " + b.nome + " excluído.");
+              renderAll(); toastSessao("Bloco " + b.nome + " excluído.");
             });
           });
 
@@ -2379,13 +2982,13 @@
 
           $$("[data-toggle-unit]").forEach(function(btn){
             btn.addEventListener("click", function(){
-              var u = unidadePorId(+btn.getAttribute("data-toggle-unit"));
+              var u = unidadePorId(btn.getAttribute("data-toggle-unit"));
               if (!u) return;
               u.status = u.status === "ativa" ? "inativa" : "ativa";
               registrarAdm("<b>Administrador</b> " + (u.status === "ativa" ? "ativou" : "desativou") +
                 " a unidade <b>" + esc(tagUnidade(u)) + "</b>", u);
               renderAll();
-              toast("Unidade " + tagUnidade(u) + (u.status === "ativa"
+              toastSessao("Unidade " + tagUnidade(u) + (u.status === "ativa"
                 ? " ativa — volta a aparecer para o entregador."
                 : " desativada — some da tela do entregador."));
             });
@@ -2394,7 +2997,7 @@
              unidade sem querer. */
           $$("[data-del-unit]").forEach(function(btn){
             btn.addEventListener("click", function(){
-              var u = unidadePorId(+btn.getAttribute("data-del-unit"));
+              var u = unidadePorId(btn.getAttribute("data-del-unit"));
               if (!u) return;
               var tag = tagUnidade(u);
               var naCaixa = encomendasDe().some(function(e){
@@ -2420,7 +3023,7 @@
               });
               if (condo().morador_unidade_id === u.id) condo().morador_unidade_id = null;
               registrarAdm("<b>Administrador</b> excluiu a unidade <b>" + esc(tag) + "</b>");
-              renderAll(); toast("Unidade " + tag + " excluída do cadastro.");
+              renderAll(); toastSessao("Unidade " + tag + " excluída do cadastro.");
             });
           });
         }
@@ -2450,21 +3053,21 @@
             '<div class="empty" style="padding:16px 6px">Nenhuma aprovação pendente.<br /><span class="small">Quando um titular entrar pela primeira vez, ele aparece aqui.</span></div>';
           $$("[data-approve]").forEach(function(b){
             b.addEventListener("click", function(){
-              var u = unidadePorId(+b.getAttribute("data-approve"));
+              var u = unidadePorId(b.getAttribute("data-approve"));
               if (!u) return;
               u.status = "ativa"; u.titular = "Titular aprovado";
               registrarAdm("<b>Administrador</b> aprovou a unidade <b>" + esc(tagUnidade(u)) + "</b> e o titular", u);
-              renderAll(); toast("Unidade " + tagUnidade(u) + " aprovada.");
+              renderAll(); toastSessao("Unidade " + tagUnidade(u) + " aprovada.");
             });
           });
           $$("[data-reject]").forEach(function(b){
             b.addEventListener("click", function(){
-              var u = unidadePorId(+b.getAttribute("data-reject"));
+              var u = unidadePorId(b.getAttribute("data-reject"));
               if (!u) return;
               var tag = tagUnidade(u);
               tabelas.unidades = tabelas.unidades.filter(function(x){ return x.id !== u.id; });
               tabelas.moradores = tabelas.moradores.filter(function(x){ return x.unidade_id !== u.id; });
-              renderAll(); toast("Cadastro recusado: " + tag + ".");
+              renderAll(); toastSessao("Cadastro recusado: " + tag + ".");
             });
           });
 
@@ -2530,6 +3133,10 @@
           travarPerfil(perfilDoLink);
           go(perfilDoLink, { semEndereco: true });
         }
+        /* Busca o que já está gravado no banco (D1) e redesenha com
+           os condomínios reais; sem API, segue só nesta sessão. */
+        atualizarStatusApi();
+        carregarDaApi();
       })();
     </script>
   </body>
