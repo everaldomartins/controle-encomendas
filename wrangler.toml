@@ -1,0 +1,16 @@
+name = "controle-encomendas"
+main = "src/index.js"
+compatibility_date = "2026-12-20"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "controle-encomendas"
+database_id = "PREENCHER_APOS_CRIAR_O_D1"
+
+[[r2_buckets]]
+binding = "FOTOS"
+bucket_name = "encomendas-fotos"
