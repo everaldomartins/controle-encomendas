@@ -514,7 +514,7 @@
           <div class="setup-text">
             <span class="badge badge-warn">Primeira execução</span>
             <h3 style="margin-top:8px" id="setup-title">Cadastre o condomínio e o administrador</h3>
-            <p id="setup-text">Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo: ele nasce com id próprio, caixa e links dele, e o administrador entra direto no painel para cadastrar blocos e unidades.</p>
+            <p id="setup-text" class="hidden"></p>
           </div>
           <form id="primeiro-condo-form" class="setup-form">
             <div class="form-grid">
@@ -1744,7 +1744,8 @@
             $("#appbar-sub").textContent = "Nenhum condomínio cadastrado ainda";
             $("#primeira-execucao").classList.remove("hidden");
             $("#setup-title").textContent = "Cadastre o condomínio e o administrador";
-            $("#setup-text").textContent = "Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo: ele nasce com id próprio, caixa e links dele, e o administrador entra direto no painel para cadastrar blocos e unidades.";
+            $("#setup-text").textContent = "";
+            $("#setup-text").classList.add("hidden");
             $("#primeiro-condo-form").classList.remove("hidden");
             $("#setup-sem-admin").classList.add("hidden");
             $$(".entry-condo").forEach(function(el){ el.textContent = "condomínio"; });
@@ -1797,6 +1798,7 @@
           $("#setup-sem-admin").classList.toggle("hidden", !semAdmin);
           $("#setup-title").textContent = "Cadastre o administrador do " + c.nome;
           $("#setup-text").textContent = "Este condomínio ainda não tem administrador. Cadastre nome e e-mail da conta Google uma única vez: o vínculo fica gravado para este condomínio, e a mesma pessoa pode administrar outros condomínios depois.";
+          $("#setup-text").classList.remove("hidden");
           $("#adm-entry-go").textContent = semAdmin
             ? "Cadastrar administrador →" : "Entrar como administrador →";
           $("#adm-setup-title").textContent = "Cadastrar o administrador";
@@ -2224,7 +2226,7 @@
             var sel = state.ent.unidadeId === u.id;
             return '<button data-unit="' + u.id + '" aria-pressed="' + sel + '">' + esc(u.numero) +
               '<small>Bloco ' + esc(nomeBloco(u.bloco_id)) + '</small></button>';
-          }).join("") : '<p class="muted" style="margin:0;grid-column:1/-1">Nenhuma unidade disponível para entrega ainda. O administrador cadastra blocos e unidades no painel dele.</p>';
+          }).join("") : '<p class="muted" style="margin:0;grid-column:1/-1">Nenhuma unidade disponível para entrega ainda.</p>';
           $$("#ent-units button").forEach(function(b){
             b.addEventListener("click", function(){
               state.ent.unidadeId = b.getAttribute("data-unit");
