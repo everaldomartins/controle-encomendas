@@ -732,13 +732,13 @@
       <section class="view" id="view-morador" aria-label="Área do morador">
         <div id="mor-login">
           <h2>Área do morador</h2>
-          <p class="lede">Entre com sua conta Google para ver as encomendas da sua unidade.</p>
+          <p class="lede">Entre para ver as encomendas da sua unidade.</p>
           <div class="card login-card">
             <h3>Entrar</h3>
             <p class="muted small" style="margin:4px 0 6px"><span id="mor-login-condo">Nenhum condomínio cadastrado</span> · Unidade <b id="mor-login-unit">a cadastrar</b></p>
             <div id="mor-login-empty" class="hidden">
               <p class="muted" style="margin:10px 0 2px">Nenhuma unidade cadastrada ainda neste condomínio.</p>
-              <p class="muted small" style="margin:0">O administrador cadastra os blocos e as unidades no painel dele. Depois disso, o morador entra aqui com a conta Google dele.</p>
+              <p class="muted small" style="margin:0">O administrador cadastra os blocos e as unidades no painel dele. Depois disso, o morador entra aqui.</p>
             </div>
             <div id="mor-login-options">
             <button class="g-btn" data-mor-login="titular">
@@ -785,7 +785,7 @@
                     <input type="text" id="mor-invite-input" placeholder="Nome ou e-mail de quem vai entrar" aria-label="Nome ou e-mail do convidado" autocomplete="off" />
                     <button class="btn btn-brand" type="submit">Convidar</button>
                   </form>
-                  <p class="muted small" style="margin:9px 0 0">A pessoa entra com o Google dela e cai direto nesta unidade. Revogar corta só aquela pessoa.</p>
+                  <p class="muted small" style="margin:9px 0 0">A pessoa entra e cai direto nesta unidade. Revogar corta só aquela pessoa.</p>
                 </div>
                 <p class="muted small hidden" id="mor-invite-note" style="margin:12px 0 0">Só o titular convida e remove moradores. Você recebe os avisos e pode abrir a caixa normalmente.</p>
               </div>
@@ -2464,7 +2464,7 @@
             var cls = p.papel === "titular" ? "avatar" : (i % 2 ? "avatar alt" : "avatar alt2");
             return '<div class="person"><span class="' + cls + '" aria-hidden="true">' + inicial + '</span>' +
               '<div class="info"><b>' + esc(p.nome) + badge + voce + '</b>' +
-              '<div class="meta">' + (p.status === "convidado" ? "Convite enviado — entra com o Google dela" : p.status === "revogado" ? "Não recebe avisos nem abre a caixa" : "Recebe avisos e pode abrir a caixa") + '</div></div>' + acao + '</div>';
+              '<div class="meta">' + (p.status === "convidado" ? "Convite enviado — ainda não entrou" : p.status === "revogado" ? "Não recebe avisos nem abre a caixa" : "Recebe avisos e pode abrir a caixa") + '</div></div>' + acao + '</div>';
           }).join("");
           $$("[data-revoke]").forEach(function(b){
             b.addEventListener("click", function(){
