@@ -306,22 +306,27 @@
   </head>
   <body>
     <script>
-      /* O link já dispara o perfil: ?perfil=entregador, ?perfil=morador ou
-         ?perfil=administrador (o QR da caixa, ?qr=caixa, é o do
-         entregador). Marca antes de pintar qualquer tela, para a tela
-         inicial e a escolha de perfil nem aparecerem. */
+      /* O link já dispara o perfil: /c/piloto/ (QR da caixa) é o
+         entregador, /morador/ é o morador e /administrador/ é o
+         administrador; também valem ?perfil=entregador|morador|
+         administrador e ?qr=caixa. Marca antes de pintar qualquer tela,
+         para a tela inicial e a escolha de perfil nem aparecerem — na
+         visão do morador não aparece opção de entregador nem de
+         administrador. */
       (function(){
         try{
           var q = new URLSearchParams(window.location.search);
           var bruto = (q.get("perfil") || q.get("modo") || "").toLowerCase();
           var hash = window.location.hash.toLowerCase();
+          var caminho = window.location.pathname.toLowerCase();
           var perfil = null;
           if (q.has("qr") || q.has("caixa") || bruto === "entregador" ||
-              /\/c\//.test(window.location.pathname) || /entregador|\/c\//.test(hash)) perfil = "entregador";
+              /\/c\/|\/entregador(\/|$)/.test(caminho) || /entregador|\/c\//.test(hash)) perfil = "entregador";
           else if (bruto === "morador" || bruto === "moradores" || q.has("morador") || q.has("moradores") ||
-              /morador/.test(hash)) perfil = "morador";
+              /\/morador(es)?(\/|$)/.test(caminho) || /morador/.test(hash)) perfil = "morador";
           else if (bruto === "administrador" || bruto === "admin" || bruto === "sindico" ||
-              q.has("administrador") || q.has("admin") || /administrador|admin|sindico/.test(hash)) perfil = "administrador";
+              q.has("administrador") || q.has("admin") ||
+              /\/(administrador|admin|sindico)(\/|$)/.test(caminho) || /administrador|admin|sindico/.test(hash)) perfil = "administrador";
           if (perfil){
             document.documentElement.classList.add("perfil-direct", "perfil-" + perfil);
             document.documentElement.setAttribute("data-perfil-direct", perfil);
@@ -556,10 +561,8 @@
             </div>
           </div>
         </div>
-
-        <div class="perfil-exit">
-          <button class="btn btn-ghost btn-sm" data-perfil-exit>Voltar ao início</button>
-        </div>
+        <!-- Sem "voltar ao início" aqui: na visão do morador não aparece
+             caminho para as áreas de entregador ou administrador. -->
       </section>
 
       <!-- ================= ADMINISTRADOR ================= -->
@@ -759,6 +762,11 @@
             document.body.classList.add("entregador-locked");
             resetEnt();
           }
+          /* Na visão do morador não aparece opção de entregador nem de
+             administrador: entrou como morador, a sessão fica só no
+             morador (sem abas das outras áreas e sem volta ao início),
+             tenha vindo pelo link /morador/ ou pela tela inicial. */
+          if (view === "morador") travarPerfil("morador");
           state.view = view;
           $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + view); });
           $$("[data-nav]").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-nav") === view ? "true" : "false"); });
