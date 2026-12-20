@@ -237,6 +237,58 @@
       .unit-tag{width:52px;height:52px;border-radius:14px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto;text-align:center;line-height:1.15}
       .unit-row .info{flex:1;min-width:0}
 
+      /* administrador facilitado: uma coisa de cada vez, em abas */
+      .adm-tabs{
+        display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:0 0 16px;
+        background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;
+        box-shadow:var(--shadow);
+      }
+      .adm-tabs button{
+        border:0;background:transparent;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13.5px;
+        color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;position:relative;
+      }
+      .adm-tabs button svg{width:17px;height:17px;flex:0 0 auto}
+      .adm-tabs button[aria-selected="true"]{background:var(--brand);color:#fff}
+      .tab-badge{
+        background:var(--accent);color:#fff;font-size:11px;font-weight:800;line-height:1;
+        min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;
+      }
+      @media (max-width:560px){
+        .adm-tabs button{flex-direction:column;gap:3px;font-size:11.5px;padding:8px 2px}
+        .adm-tabs button svg{width:19px;height:19px}
+        .tab-badge{position:absolute;top:4px;right:6px}
+      }
+      .stats-4{grid-template-columns:repeat(4,1fr)}
+      @media (max-width:820px){ .stats-4{grid-template-columns:repeat(2,1fr)} }
+      .field{margin-bottom:12px}
+      .field label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+      .field input,.field select{
+        width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:12px;
+        padding:11px 14px;background:var(--surface);font-size:16px;
+      }
+      .field .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
+      .group-head{
+        display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+        margin:18px 0 2px;padding-top:14px;border-top:1px solid var(--line);
+      }
+      .group-head:first-child{margin-top:2px;padding-top:0;border-top:0}
+      .group-head h4{margin:0;font-size:15px;font-weight:800}
+      .bloco-row{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+      .bloco-row:last-child{border-bottom:0;padding-bottom:2px}
+      .bloco-row .info{flex:1;min-width:130px}
+      .bloco-row .bloco-hint{margin-left:auto;text-align:right}
+      .perif-summary{
+        display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+        background:var(--ok-soft);border-radius:14px;padding:13px 15px;margin-bottom:6px;
+      }
+      .perif-summary .info{flex:1;min-width:200px}
+      .unit-actions{display:flex;gap:8px;flex-wrap:wrap}
+      @media (max-width:560px){
+        .unit-row{flex-wrap:wrap}
+        .unit-actions{width:100%}
+        .unit-actions .btn{flex:1}
+      }
+
       .section-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
       .section-head .spacer{flex:1}
       .stack{display:grid;gap:14px}
@@ -418,7 +470,7 @@
           <button class="card entry" data-go="administrador">
             <span class="icon icon-shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span>
             <h3>Administrador</h3>
-            <p>Acompanhe encomendas, unidades e o estado da caixa.</p>
+            <p>Acompanhe encomendas, cadastre blocos e unidades e veja os periféricos.</p>
             <span class="go">Entrar como administrador →</span>
           </button>
         </div>
@@ -445,11 +497,8 @@
             </div>
           </div>
           <h3>Bloco</h3>
-          <div class="blocos" id="ent-blocos" role="group" aria-label="Escolher bloco">
-            <button aria-pressed="true" data-bloco="A">A</button>
-            <button aria-pressed="false" data-bloco="B">B</button>
-            <button aria-pressed="false" data-bloco="C">C</button>
-          </div>
+          <!-- blocos e unidades vêm do cadastro do administrador -->
+          <div class="blocos" id="ent-blocos" role="group" aria-label="Escolher bloco"></div>
           <h3>Unidade</h3>
           <div class="units mt" id="ent-units" role="group" aria-label="Escolher unidade"></div>
           <p class="tap-hint">Toque na unidade e você avança direto para a foto.</p>
@@ -586,7 +635,7 @@
       <section class="view" id="view-administrador" aria-label="Área do administrador">
         <div id="adm-login">
           <h2>Área do administrador</h2>
-          <p class="lede">Aprove unidades, acompanhe as encomendas e o estado da caixa.</p>
+          <p class="lede">Aprove unidades, cadastre blocos e unidades e acompanhe encomendas e periféricos.</p>
           <div class="card login-card">
             <h3>Entrar como administrador</h3>
             <button class="g-btn" id="adm-login-btn">
@@ -597,7 +646,7 @@
         </div>
 
         <div id="adm-app" class="hidden">
-          <div class="section-head">
+          <div class="section-head" style="flex-wrap:nowrap">
             <div>
               <h2 style="margin-bottom:2px">Painel do administrador</h2>
               <div class="muted small">Residencial Safira · Everaldo (administrador)</div>
@@ -606,34 +655,68 @@
             <button class="btn btn-sm" id="adm-logout">Sair</button>
           </div>
 
-          <div class="stats">
-            <div class="stat"><b id="adm-stat-wait">2</b><span>aguardando retirada</span></div>
-            <div class="stat"><b id="adm-stat-done">1</b><span>retiradas registradas</span></div>
-            <div class="stat"><b id="adm-stat-units">4</b><span>unidades cadastradas</span></div>
-          </div>
+          <!-- uma coisa de cada vez: início, encomendas, cadastro, periféricos -->
+          <nav class="adm-tabs" role="tablist" aria-label="Seções do administrador">
+            <button role="tab" data-adm-tab="inicio" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+              Início<span class="tab-badge hidden" id="adm-badge-inicio">1</span>
+            </button>
+            <button role="tab" data-adm-tab="encomendas" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+              Encomendas<span class="tab-badge hidden" id="adm-badge-encomendas">2</span>
+            </button>
+            <button role="tab" data-adm-tab="cadastro" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M2 22h20"/><path d="M9 6h1M14 6h1M9 10h1M14 10h1M9 14h1M14 14h1"/><path d="M10 22v-3h4v3"/></svg>
+              Cadastro
+            </button>
+            <button role="tab" data-adm-tab="perifericos" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              Periféricos
+            </button>
+          </nav>
 
-          <div class="stack">
-            <div class="grid grid-2">
-              <div class="card" id="adm-approvals-card">
-                <div class="section-head">
-                  <h3>Aprovações pendentes</h3>
-                  <span class="badge badge-warn" id="adm-approval-badge">1</span>
+          <!-- ===== Início: só o que precisa de atenção ===== -->
+          <div data-adm-panel="inicio">
+            <div class="stats stats-4">
+              <div class="stat"><b id="adm-stat-wait">2</b><span>aguardando retirada</span></div>
+              <div class="stat"><b id="adm-stat-pending">1</b><span>aprovações pendentes</span></div>
+              <div class="stat"><b id="adm-stat-units">4</b><span>unidades cadastradas</span></div>
+              <div class="stat"><b id="adm-stat-blocos">3</b><span>blocos cadastrados</span></div>
+            </div>
+
+            <div class="stack">
+              <div class="grid grid-2">
+                <div class="card" id="adm-approvals-card">
+                  <div class="section-head">
+                    <h3>Aprovações pendentes</h3>
+                    <span class="badge badge-warn" id="adm-approval-badge">1</span>
+                  </div>
+                  <div id="adm-approvals"></div>
                 </div>
-                <div id="adm-approvals"></div>
+
+                <div class="card">
+                  <div class="section-head">
+                    <h3>Caixa de encomendas</h3>
+                    <span class="badge badge-ok">Online</span>
+                  </div>
+                  <div id="adm-box-summary"></div>
+                  <button class="btn btn-block mt" data-adm-go="perifericos">Ver status dos periféricos</button>
+                </div>
               </div>
 
               <div class="card">
-                <div class="section-head">
-                  <h3>Estado da caixa</h3>
-                  <span class="badge badge-ok">Online</span>
-                </div>
-                <div id="adm-box"></div>
+                <div class="section-head"><h3>Registro recente</h3></div>
+                <ul class="log" id="adm-log"></ul>
               </div>
             </div>
+          </div>
 
+          <!-- ===== Encomendas ===== -->
+          <div data-adm-panel="encomendas" class="hidden">
             <div class="card">
               <div class="section-head">
                 <h3>Todas as encomendas</h3>
+                <span class="badge badge-neutral" id="adm-enc-count"></span>
                 <div class="spacer"></div>
                 <div class="chips" id="adm-filters" role="group" aria-label="Filtrar encomendas">
                   <button aria-pressed="true" data-filter="todas">Todas</button>
@@ -643,16 +726,73 @@
               </div>
               <div id="adm-enc-list"></div>
             </div>
+          </div>
 
-            <div class="grid grid-2">
-              <div class="card">
-                <div class="section-head"><h3>Unidades e moradores</h3></div>
-                <div id="adm-units"></div>
+          <!-- ===== Cadastro de blocos e unidades ===== -->
+          <div data-adm-panel="cadastro" class="hidden">
+            <div class="stack">
+              <div class="grid grid-2">
+                <div class="card">
+                  <h3>Novo bloco</h3>
+                  <p class="muted small" style="margin:4px 0 14px">Cadastre o bloco antes das unidades dele.</p>
+                  <form id="adm-bloco-form">
+                    <div class="field">
+                      <label for="adm-bloco-input">Nome do bloco</label>
+                      <input type="text" id="adm-bloco-input" placeholder="Ex.: D" maxlength="10" autocomplete="off" />
+                      <div class="hint">Letra ou nome curto, como aparece para o entregador.</div>
+                    </div>
+                    <button class="btn btn-brand btn-block" type="submit">Adicionar bloco</button>
+                  </form>
+                  <div class="group-head"><h4>Blocos cadastrados</h4></div>
+                  <div id="adm-blocos-list"></div>
+                </div>
+
+                <div class="card">
+                  <h3>Nova unidade</h3>
+                  <p class="muted small" style="margin:4px 0 14px">A unidade entra ativa e já aparece para o entregador escolher.</p>
+                  <form id="adm-unidade-form">
+                    <div class="field">
+                      <label for="adm-unidade-bloco">Bloco</label>
+                      <select id="adm-unidade-bloco"></select>
+                    </div>
+                    <div class="field">
+                      <label for="adm-unidade-input">Número da unidade</label>
+                      <input type="text" id="adm-unidade-input" placeholder="Ex.: 401 ou 401, 402, 403" autocomplete="off" />
+                      <div class="hint">Separe por vírgula para cadastrar várias de uma vez.</div>
+                    </div>
+                    <button class="btn btn-primary btn-block" type="submit">Cadastrar unidade</button>
+                  </form>
+                </div>
               </div>
+
               <div class="card">
-                <div class="section-head"><h3>Registro de aberturas</h3></div>
-                <ul class="log" id="adm-log"></ul>
+                <div class="section-head">
+                  <h3>Unidades por bloco</h3>
+                  <span class="badge badge-neutral" id="adm-units-count"></span>
+                </div>
+                <p class="muted small" style="margin:0">Desativar tira a unidade da tela do entregador sem apagar o cadastro.</p>
+                <div id="adm-units-grouped"></div>
               </div>
+            </div>
+          </div>
+
+          <!-- ===== Periféricos: status separado, por grupo ===== -->
+          <div data-adm-panel="perifericos" class="hidden">
+            <div class="card">
+              <div class="section-head">
+                <h3>Status dos periféricos</h3>
+                <div class="spacer"></div>
+                <button class="btn btn-sm" id="adm-perif-refresh">Atualizar agora</button>
+              </div>
+              <div class="perif-summary">
+                <span class="dot" aria-hidden="true"></span>
+                <div class="info">
+                  <b id="adm-perif-summary-title">Todos os periféricos respondendo</b>
+                  <div class="muted small" id="adm-perif-summary-sub"></div>
+                </div>
+                <span class="badge badge-ok" id="adm-perif-summary-badge"></span>
+              </div>
+              <div id="adm-perifericos"></div>
             </div>
           </div>
         </div>
@@ -702,6 +842,7 @@
           morador: null,          // "titular" | "morador2"
           administrador: false,
           admFilter: "todas",
+          admTab: "inicio",       // inicio | encomendas | cadastro | perifericos
           ent: { bloco: "A", unidade: null, fotoUrl: null, fotoExemplo: true },
           encomendas: [
             { id:"ENC-1042", bloco:"A", unidade:"101", status:"aguardando", quando:"hoje, 10:24", fotoUrl:null, cor:"#e86a2c", retiradoPor:null, retiradoEm:null },
@@ -713,12 +854,28 @@
             { nome:"Morador 2 da unidade A-101", papel:"morador", status:"ativo", conta:"morador2" },
             { nome:"Morador 3 (convidado)", papel:"morador", status:"convidado", conta:null }
           ],
+          /* Cadastro: blocos e unidades. É daqui que a tela do entregador
+             monta as opções — só unidade ativa aparece para ele. */
+          blocos: ["A", "B", "C"],
           unidades: [
-            { tag:"A-101", moradores:3, status:"ativa", titular:"Titular aprovado" },
-            { tag:"A-102", moradores:2, status:"ativa", titular:"Titular aprovado" },
-            { tag:"B-201", moradores:1, status:"ativa", titular:"Titular aprovado" },
-            { tag:"B-302", moradores:1, status:"pendente", titular:"Titular aguardando aprovação" }
+            { bloco:"A", numero:"101", moradores:3, status:"ativa", titular:"Titular aprovado" },
+            { bloco:"A", numero:"102", moradores:2, status:"ativa", titular:"Titular aprovado" },
+            { bloco:"B", numero:"201", moradores:1, status:"ativa", titular:"Titular aprovado" },
+            { bloco:"B", numero:"302", moradores:1, status:"pendente", titular:"Titular aguardando aprovação" }
           ],
+          /* Periféricos da caixa, separados por grupo na tela do
+             administrador. "ok" diz se responde; o selo mostra a leitura. */
+          perifericos: [
+            { grupo:"Controlador e rede", icon:"chip", nome:"ESP32", detalhe:"Controla a trava e lê os sensores · caixa externa", status:"Online", nivel:"ok", leitura:"heartbeat há 12 s", ok:true },
+            { grupo:"Controlador e rede", icon:"wifi", nome:"Wi-Fi", detalhe:"Antena SMA na lateral da caixa externa", status:"Conectado", nivel:"ok", leitura:"sinal −58 dBm", ok:true },
+            { grupo:"Sensores", icon:"door", nome:"Reed da portinhola", detalhe:"Sensor magnético SM09NA na caixa de inox", status:"Fechada", nivel:"ok", leitura:"portinhola fechada", ok:true },
+            { grupo:"Sensores", icon:"ir", nome:"Barreira IR · feixe 1", detalhe:"Detecta encomenda dentro da caixa", status:"Livre", nivel:"ok", leitura:"feixe livre", ok:true, ir:true },
+            { grupo:"Sensores", icon:"ir", nome:"Barreira IR · feixe 2", detalhe:"Segundo feixe, confirma a presença", status:"Livre", nivel:"ok", leitura:"feixe livre", ok:true, ir:true },
+            { grupo:"Atuador", icon:"lock", nome:"Trava da portinhola", detalhe:"Destrava pelo aplicativo, por alguns segundos", status:"Travada", nivel:"ok", leitura:"aguardando comando", ok:true },
+            { grupo:"Energia", icon:"plug", nome:"Fonte 12 V", detalhe:"Alimenta a caixa externa IP65", status:"Normal", nivel:"ok", leitura:"12,1 V na saída", ok:true },
+            { grupo:"Energia", icon:"batt", nome:"Bateria do nobreak", detalhe:"Segura a caixa se faltar energia", status:"Carregada", nivel:"ok", leitura:"12,6 V", ok:true }
+          ],
+          perifAtualizado: null,
           aberturas: [
             { texto:"<b>Morador 2 da unidade A-101</b> abriu a caixa e retirou a <span class='mono'>ENC-1039</span>", quando:"ontem, 18:12", unidade:"A-101" },
             { texto:"<b>Titular da unidade A-101</b> convidou um morador para a unidade", quando:"ontem, 09:03", unidade:"A-101" }
@@ -828,19 +985,50 @@
           var ativas = state.unidades.filter(function(u){ return u.status === "ativa"; }).length;
           $("#hero-unidades").textContent = state.unidades.length;
           $("#adm-stat-wait").textContent = n;
-          $("#adm-stat-done").textContent = state.encomendas.filter(function(e){ return e.status === "retirada"; }).length;
+          $("#adm-stat-pending").textContent = state.unidades.filter(function(u){ return u.status === "pendente"; }).length;
           $("#adm-stat-units").textContent = state.unidades.length;
+          $("#adm-stat-blocos").textContent = state.blocos.length;
           return ativas;
         }
 
-        /* ---------- entregador ---------- */
-        var UNIDADES = ["101","102","201","202","301","302"];
+        /* ---------- entregador ----------
+           Blocos e unidades vêm do cadastro do administrador: só aparece
+           bloco com unidade ativa, e só unidade ativa é destino. */
         var entAdvanceTimer = null;
+        function blocosComUnidades(){
+          return state.blocos.filter(function(b){
+            return state.unidades.some(function(u){ return u.bloco === b && u.status === "ativa"; });
+          });
+        }
+        function unidadesDoBloco(bloco){
+          return state.unidades
+            .filter(function(u){ return u.bloco === bloco && u.status === "ativa"; })
+            .map(function(u){ return u.numero; })
+            .sort(function(a, b){ return a.localeCompare(b, "pt-BR", { numeric:true }); });
+        }
+        function renderEntOptions(){
+          var blocos = blocosComUnidades();
+          if (blocos.indexOf(state.ent.bloco) === -1) state.ent.bloco = blocos[0] || state.blocos[0] || null;
+          if (state.ent.unidade && unidadesDoBloco(state.ent.bloco).indexOf(state.ent.unidade) === -1) state.ent.unidade = null;
+          $("#ent-blocos").innerHTML = blocos.length ? blocos.map(function(b){
+            return '<button data-bloco="' + esc(b) + '" aria-pressed="' + (b === state.ent.bloco) + '">' + esc(b) + '</button>';
+          }).join("") : '<p class="muted small" style="margin:0">Nenhum bloco com unidade ativa no cadastro.</p>';
+          $$("#ent-blocos button").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              state.ent.bloco = btn.getAttribute("data-bloco");
+              state.ent.unidade = null;
+              clearTimeout(entAdvanceTimer);
+              renderEntOptions();
+            });
+          });
+          renderUnits();
+        }
         function renderUnits(){
-          $("#ent-units").innerHTML = UNIDADES.map(function(u){
+          var numeros = state.ent.bloco ? unidadesDoBloco(state.ent.bloco) : [];
+          $("#ent-units").innerHTML = numeros.length ? numeros.map(function(u){
             var sel = state.ent.unidade === u;
-            return '<button data-unit="' + u + '" aria-pressed="' + sel + '">' + u + '<small>Bloco ' + state.ent.bloco + '</small></button>';
-          }).join("");
+            return '<button data-unit="' + esc(u) + '" aria-pressed="' + sel + '">' + esc(u) + '<small>Bloco ' + esc(state.ent.bloco) + '</small></button>';
+          }).join("") : '<p class="muted small" style="margin:0;grid-column:1/-1">Nenhuma unidade ativa neste bloco. Cadastre no painel do administrador.</p>';
           $$("#ent-units button").forEach(function(b){
             b.addEventListener("click", function(){
               state.ent.unidade = b.getAttribute("data-unit");
@@ -900,14 +1088,6 @@
             $("#ent-vf-label").textContent = "Foto da encomenda";
           }
         }
-        $$("#ent-blocos button").forEach(function(b){
-          b.addEventListener("click", function(){
-            state.ent.bloco = b.getAttribute("data-bloco");
-            $$("#ent-blocos button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-            clearTimeout(entAdvanceTimer);
-            renderUnits();
-          });
-        });
         /* Errou a unidade: voltar fica na tela seguinte, no topo, e a
            unidade escolhida continua marcada para tocar em outra. */
         $("#ent-back-1").addEventListener("click", function(){ entStep(1, true); });
@@ -943,12 +1123,10 @@
         });
         function resetEnt(){
           clearTimeout(entAdvanceTimer);
-          state.ent.bloco = "A"; state.ent.unidade = null;
+          state.ent.bloco = blocosComUnidades()[0] || state.blocos[0] || null;
+          state.ent.unidade = null;
           state.ent.fotoUrl = null; state.ent.fotoExemplo = true;
-          $$("#ent-blocos button").forEach(function(x){
-            x.setAttribute("aria-pressed", x.getAttribute("data-bloco") === "A" ? "true" : "false");
-          });
-          renderUnits(); entStep(1);
+          renderEntOptions(); entStep(1);
         }
         $("#ent-again").addEventListener("click", resetEnt);
         /* Saída só do protótipo: na sessão real aberta pelo link do
@@ -1128,9 +1306,36 @@
           toast("Retirada registrada: " + id + ", por " + moradorNome() + ".");
         });
 
-        /* ---------- administrador ---------- */
+        /* ---------- administrador ----------
+           Facilitado em abas: Início (só o que pede atenção), Encomendas,
+           Cadastro (blocos e unidades) e Periféricos (status separado). */
+        function tagUnidade(u){ return u.bloco + "-" + u.numero; }
+        function acharUnidade(tag){
+          return state.unidades.filter(function(u){ return tagUnidade(u) === tag; })[0];
+        }
+        function registrarAdm(texto, unidade){
+          state.aberturas.unshift({ texto: texto, quando: agora(), unidade: unidade || "—" });
+        }
+        function setAdmTab(tab){
+          state.admTab = tab;
+          $$("[data-adm-tab]").forEach(function(b){
+            b.setAttribute("aria-selected", b.getAttribute("data-adm-tab") === tab ? "true" : "false");
+          });
+          $$("[data-adm-panel]").forEach(function(p){
+            p.classList.toggle("hidden", p.getAttribute("data-adm-panel") !== tab);
+          });
+        }
+        $$("[data-adm-tab]").forEach(function(b){
+          b.addEventListener("click", function(){ setAdmTab(b.getAttribute("data-adm-tab")); });
+        });
+        $$("[data-adm-go]").forEach(function(b){
+          b.addEventListener("click", function(){
+            setAdmTab(b.getAttribute("data-adm-go"));
+            $("#adm-app").scrollIntoView({ block:"start", behavior:"smooth" });
+          });
+        });
         $("#adm-login-btn").addEventListener("click", function(){
-          state.administrador = true; renderAdministrador();
+          state.administrador = true; setAdmTab("inicio"); renderAdministrador();
           toast("Entrou como administrador.");
         });
         $("#adm-logout").addEventListener("click", function(){
@@ -1143,6 +1348,71 @@
             renderAdministrador();
           });
         });
+
+        /* ----- cadastro: blocos ----- */
+        $("#adm-bloco-form").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var nome = $("#adm-bloco-input").value.trim().toUpperCase();
+          if (!nome){ toast("Escreva o nome do bloco."); return; }
+          if (state.blocos.some(function(b){ return b.toUpperCase() === nome; })){
+            toast("O bloco " + nome + " já está cadastrado."); return;
+          }
+          state.blocos.push(nome);
+          $("#adm-bloco-input").value = "";
+          registrarAdm("<b>Administrador</b> cadastrou o bloco <b>" + esc(nome) + "</b>");
+          renderAll();
+          $("#adm-unidade-bloco").value = nome;
+          toast("Bloco " + nome + " cadastrado. Agora cadastre as unidades dele.");
+          $("#adm-unidade-input").focus();
+        });
+
+        /* ----- cadastro: unidades (uma ou várias separadas por vírgula) ----- */
+        $("#adm-unidade-form").addEventListener("submit", function(ev){
+          ev.preventDefault();
+          var bloco = $("#adm-unidade-bloco").value;
+          if (!bloco){ toast("Cadastre um bloco primeiro."); return; }
+          var numeros = $("#adm-unidade-input").value.split(/[,;\s]+/)
+            .map(function(s){ return s.trim().toUpperCase(); })
+            .filter(Boolean);
+          if (!numeros.length){ toast("Escreva o número da unidade."); return; }
+          var adicionadas = [], repetidas = [], invalidas = [];
+          numeros.forEach(function(numero){
+            if (!/^[A-Z0-9-]{1,8}$/.test(numero)){ invalidas.push(numero); return; }
+            if (state.unidades.some(function(u){ return u.bloco === bloco && u.numero === numero; })){
+              repetidas.push(numero); return;
+            }
+            state.unidades.push({ bloco: bloco, numero: numero, moradores: 0, status: "ativa", titular: "Sem titular ainda" });
+            adicionadas.push(bloco + "-" + numero);
+          });
+          if (adicionadas.length){
+            registrarAdm("<b>Administrador</b> cadastrou " +
+              (adicionadas.length === 1 ? "a unidade <b>" + esc(adicionadas[0]) + "</b>"
+                                        : adicionadas.length + " unidades no bloco <b>" + esc(bloco) + "</b>"));
+            $("#adm-unidade-input").value = "";
+          }
+          renderAll();
+          if (adicionadas.length && !repetidas.length && !invalidas.length){
+            toast(adicionadas.length === 1
+              ? "Unidade " + adicionadas[0] + " cadastrada e ativa para o entregador."
+              : adicionadas.length + " unidades cadastradas no bloco " + bloco + ".");
+          } else if (adicionadas.length){
+            toast(adicionadas.length + " cadastrada(s); ignoradas: " + repetidas.concat(invalidas).join(", ") + ".");
+          } else if (repetidas.length){
+            toast("Já cadastrada(s) neste bloco: " + repetidas.join(", ") + ".");
+          } else {
+            toast("Número inválido: " + invalidas.join(", ") + ". Use letras, números ou hífen.");
+          }
+        });
+
+        /* ----- periféricos: atualizar leitura ----- */
+        $("#adm-perif-refresh").addEventListener("click", function(){
+          state.perifAtualizado = agora();
+          var esp = state.perifericos.filter(function(p){ return p.nome === "ESP32"; })[0];
+          if (esp) esp.leitura = "heartbeat agora mesmo";
+          renderAdministrador();
+          toast("Status dos periféricos atualizado.");
+        });
+
         function sensorRow(icon, titulo, meta, badge){
           return '<div class="sensor">' + icon + '<div class="info"><b>' + titulo + '</b><div class="meta">' + meta + '</div></div>' + badge + '</div>';
         }
@@ -1151,47 +1421,197 @@
           door:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1a2 2 0 0 1 2.485 1.94Z"/></svg>',
           ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v16M20 4v16"/><path d="M7 8h10M7 12h10M7 16h10" stroke-dasharray="2.5 2.5"/></svg>',
           batt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 11v2M10 11v2M14 11v2"/></svg>',
-          chip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>'
+          chip:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',
+          lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+          plug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6"/><path d="M5 8h14v3a7 7 0 0 1-14 0z"/><path d="M12 18v4"/></svg>'
         };
+        /* Leitura atual de cada periférico: a barreira IR reflete se há
+           encomenda dentro da caixa agora. */
+        function perifericoAtual(p){
+          var n = aguardando().length;
+          if (p.ir && n){
+            return { status:"Interrompido", nivel:"warn", leitura:"há " + n + (n === 1 ? " encomenda" : " encomendas") + " dentro da caixa" };
+          }
+          return { status:p.status, nivel:p.nivel, leitura:p.leitura };
+        }
+        function renderPerifericos(){
+          var ok = state.perifericos.filter(function(p){ return p.ok; }).length;
+          var total = state.perifericos.length;
+          $("#adm-perif-summary-title").textContent = ok === total
+            ? "Todos os periféricos respondendo"
+            : (total - ok) + " periférico(s) sem responder";
+          $("#adm-perif-summary-sub").textContent = "Caixa de encomendas · entrada do condomínio" +
+            (state.perifAtualizado ? " · atualizado " + state.perifAtualizado : " · leitura automática do ESP32");
+          $("#adm-perif-summary-badge").textContent = ok + " de " + total + " OK";
+          $("#adm-perif-summary-badge").className = "badge " + (ok === total ? "badge-ok" : "badge-danger");
+
+          var grupos = [];
+          state.perifericos.forEach(function(p){
+            if (grupos.indexOf(p.grupo) === -1) grupos.push(p.grupo);
+          });
+          $("#adm-perifericos").innerHTML = grupos.map(function(grupo){
+            var itens = state.perifericos.filter(function(p){ return p.grupo === grupo; });
+            return '<div class="group-head"><h4>' + esc(grupo) + '</h4>' +
+              '<span class="badge badge-neutral">' + itens.length + (itens.length === 1 ? " item" : " itens") + '</span></div>' +
+              itens.map(function(p){
+                var atual = perifericoAtual(p);
+                return sensorRow(ICONS[p.icon] || ICONS.chip, esc(p.nome),
+                  esc(p.detalhe) + " · " + esc(atual.leitura),
+                  '<span class="badge badge-' + atual.nivel + '">' + esc(atual.status) + '</span>');
+              }).join("");
+          }).join("");
+        }
+        function renderCadastro(){
+          /* seletor de bloco do formulário de unidade, mantendo a escolha */
+          var sel = $("#adm-unidade-bloco");
+          var escolhido = sel.value;
+          sel.innerHTML = state.blocos.length ? state.blocos.map(function(b){
+            return '<option value="' + esc(b) + '">Bloco ' + esc(b) + '</option>';
+          }).join("") : '<option value="">Nenhum bloco cadastrado</option>';
+          if (state.blocos.indexOf(escolhido) !== -1) sel.value = escolhido;
+
+          $("#adm-blocos-list").innerHTML = state.blocos.length ? state.blocos.map(function(b){
+            var qtd = state.unidades.filter(function(u){ return u.bloco === b; }).length;
+            var acao = qtd === 0
+              ? '<button class="btn btn-sm btn-danger" data-del-bloco="' + esc(b) + '">Excluir bloco</button>'
+              : '<span class="muted small bloco-hint">exclua as unidades para remover</span>';
+            return '<div class="bloco-row"><span class="unit-tag">' + esc(b) + '</span>' +
+              '<div class="info"><b>Bloco ' + esc(b) + '</b>' +
+              '<div class="muted small">' + (qtd === 0 ? "nenhuma unidade ainda" : qtd + (qtd === 1 ? " unidade" : " unidades")) + '</div></div>' +
+              acao + '</div>';
+          }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum bloco cadastrado.</div>';
+          $$("[data-del-bloco]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var b = btn.getAttribute("data-del-bloco");
+              state.blocos = state.blocos.filter(function(x){ return x !== b; });
+              registrarAdm("<b>Administrador</b> excluiu o bloco <b>" + esc(b) + "</b>");
+              renderAll(); toast("Bloco " + b + " excluído.");
+            });
+          });
+
+          $("#adm-units-count").textContent = state.unidades.length +
+            (state.unidades.length === 1 ? " unidade" : " unidades") + " · " +
+            state.blocos.length + (state.blocos.length === 1 ? " bloco" : " blocos");
+          $("#adm-units-grouped").innerHTML = state.blocos.length ? state.blocos.map(function(b){
+            var doBloco = state.unidades.filter(function(u){ return u.bloco === b; })
+              .sort(function(x, y){ return x.numero.localeCompare(y.numero, "pt-BR", { numeric:true }); });
+            var linhas = doBloco.length ? doBloco.map(function(u){
+              var tag = tagUnidade(u);
+              var moradores = tag === "A-101"
+                ? state.moradores101.filter(function(p){ return p.status === "ativo"; }).length + " ativos" +
+                  (state.moradores101.some(function(p){ return p.status === "convidado"; }) ? " + convite pendente" : "")
+                : u.moradores === 0 ? "sem moradores ainda"
+                : u.moradores + (u.moradores === 1 ? " morador" : " moradores");
+              var badge = u.status === "ativa" ? '<span class="badge badge-ok">Ativa</span>'
+                : u.status === "pendente" ? '<span class="badge badge-warn">Pendente</span>'
+                : '<span class="badge badge-neutral">Desativada</span>';
+              var toggle = u.status === "pendente" ? ""
+                : '<button class="btn btn-sm" data-toggle-unit="' + esc(tag) + '">' +
+                  (u.status === "ativa" ? "Desativar" : "Ativar") + '</button>';
+              return '<div class="unit-row"><span class="unit-tag">' + esc(tag) + '</span>' +
+                '<div class="info"><b>Unidade ' + esc(tag) + '</b> ' + badge +
+                '<div class="muted small">' + moradores + ' · ' + esc(u.titular) + '</div></div>' +
+                '<div class="unit-actions">' + toggle +
+                '<button class="btn btn-sm btn-danger" data-del-unit="' + esc(tag) + '">Excluir</button></div></div>';
+            }).join("") : '<p class="muted small" style="margin:8px 0 2px">Nenhuma unidade neste bloco ainda.</p>';
+            return '<div class="group-head"><h4>Bloco ' + esc(b) + '</h4>' +
+              '<span class="badge badge-neutral">' + doBloco.length + (doBloco.length === 1 ? " unidade" : " unidades") + '</span></div>' + linhas;
+          }).join("") : '<div class="empty">Cadastre um bloco para começar.</div>';
+
+          $$("[data-toggle-unit]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var u = acharUnidade(btn.getAttribute("data-toggle-unit"));
+              if (!u) return;
+              u.status = u.status === "ativa" ? "inativa" : "ativa";
+              registrarAdm("<b>Administrador</b> " + (u.status === "ativa" ? "ativou" : "desativou") +
+                " a unidade <b>" + esc(tagUnidade(u)) + "</b>", tagUnidade(u));
+              renderAll();
+              toast("Unidade " + tagUnidade(u) + (u.status === "ativa"
+                ? " ativa — volta a aparecer para o entregador."
+                : " desativada — some da tela do entregador."));
+            });
+          });
+          /* Excluir pede um segundo toque no mesmo botão, para não apagar
+             unidade sem querer. */
+          $$("[data-del-unit]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var tag = btn.getAttribute("data-del-unit");
+              var u = acharUnidade(tag);
+              if (!u) return;
+              var naCaixa = state.encomendas.some(function(e){
+                return e.status === "aguardando" && e.bloco === u.bloco && e.unidade === u.numero;
+              });
+              if (naCaixa){ toast("A unidade " + tag + " tem encomenda na caixa. Retire antes de excluir."); return; }
+              if (btn.getAttribute("data-confirm") !== "1"){
+                btn.setAttribute("data-confirm", "1");
+                btn.textContent = "Confirmar exclusão?";
+                setTimeout(function(){
+                  if (document.body.contains(btn)){
+                    btn.removeAttribute("data-confirm"); btn.textContent = "Excluir";
+                  }
+                }, 3500);
+                return;
+              }
+              state.unidades = state.unidades.filter(function(x){ return tagUnidade(x) !== tag; });
+              registrarAdm("<b>Administrador</b> excluiu a unidade <b>" + esc(tag) + "</b>", tag);
+              renderAll(); toast("Unidade " + tag + " excluída do cadastro.");
+            });
+          });
+        }
         function renderAdministrador(){
           $("#adm-login").classList.toggle("hidden", state.administrador);
           $("#adm-app").classList.toggle("hidden", !state.administrador);
           if (!state.administrador) return;
+          setAdmTab(state.admTab);
 
           var pendentes = state.unidades.filter(function(u){ return u.status === "pendente"; });
+          var n = aguardando().length;
+          /* selos nas abas: o que pede atenção, sem abrir cada seção */
+          $("#adm-badge-inicio").textContent = pendentes.length;
+          $("#adm-badge-inicio").classList.toggle("hidden", !pendentes.length);
+          $("#adm-badge-encomendas").textContent = n;
+          $("#adm-badge-encomendas").classList.toggle("hidden", !n);
+
           $("#adm-approval-badge").textContent = pendentes.length;
           $("#adm-approval-badge").className = "badge " + (pendentes.length ? "badge-warn" : "badge-ok");
           $("#adm-approvals").innerHTML = pendentes.length ? pendentes.map(function(u){
-            return '<div class="unit-row"><span class="unit-tag">' + u.tag + '</span>' +
-              '<div class="info"><b>Unidade ' + u.tag + '</b><div class="muted small">' + u.titular + ' · entrou com Google, aguardando vínculo</div></div></div>' +
-              '<div class="row" style="margin-top:10px"><button class="btn btn-brand grow" data-approve="' + u.tag + '">Aprovar unidade e titular</button>' +
-              '<button class="btn btn-danger" data-reject="' + u.tag + '">Recusar</button></div>';
+            var tag = tagUnidade(u);
+            return '<div class="unit-row"><span class="unit-tag">' + esc(tag) + '</span>' +
+              '<div class="info"><b>Unidade ' + esc(tag) + '</b><div class="muted small">' + esc(u.titular) + ' · entrou com Google, aguardando vínculo</div></div></div>' +
+              '<div class="row" style="margin-top:10px"><button class="btn btn-brand grow" data-approve="' + esc(tag) + '">Aprovar unidade e titular</button>' +
+              '<button class="btn btn-danger" data-reject="' + esc(tag) + '">Recusar</button></div>';
           }).join("") :
             '<div class="empty" style="padding:16px 6px">Nenhuma aprovação pendente.<br /><span class="small">Quando um titular entrar pela primeira vez, ele aparece aqui.</span></div>';
           $$("[data-approve]").forEach(function(b){
             b.addEventListener("click", function(){
-              var u = state.unidades.filter(function(x){ return x.tag === b.getAttribute("data-approve"); })[0];
+              var tag = b.getAttribute("data-approve");
+              var u = acharUnidade(tag);
               if (u){ u.status = "ativa"; u.titular = "Titular aprovado"; }
-              state.aberturas.unshift({ texto:"<b>Administrador</b> aprovou a unidade <b>" + b.getAttribute("data-approve") + "</b> e o titular", quando: agora(), unidade: b.getAttribute("data-approve") });
-              renderAll(); toast("Unidade " + b.getAttribute("data-approve") + " aprovada.");
+              registrarAdm("<b>Administrador</b> aprovou a unidade <b>" + esc(tag) + "</b> e o titular", tag);
+              renderAll(); toast("Unidade " + tag + " aprovada.");
             });
           });
           $$("[data-reject]").forEach(function(b){
             b.addEventListener("click", function(){
-              state.unidades = state.unidades.filter(function(x){ return x.tag !== b.getAttribute("data-reject"); });
-              renderAll(); toast("Cadastro recusado: " + b.getAttribute("data-reject") + ".");
+              var tag = b.getAttribute("data-reject");
+              state.unidades = state.unidades.filter(function(u){ return tagUnidade(u) !== tag; });
+              renderAll(); toast("Cadastro recusado: " + tag + ".");
             });
           });
 
-          var n = aguardando().length;
-          $("#adm-box").innerHTML =
-            sensorRow(ICONS.chip, "ESP32 (caixa externa)", "Heartbeat há 12 s · firmware da bancada", '<span class="badge badge-ok">Online</span>') +
-            sensorRow(ICONS.door, "Portinhola", "Reed SM09NA na caixa de inox", '<span class="badge badge-ok">Fechada</span>') +
-            sensorRow(ICONS.ir, "Barreira IR dupla", n ? "Feixe interrompido — há encomenda dentro" : "Feixe livre — caixa vazia",
+          /* Início mostra só o resumo da caixa; o detalhe de cada
+             periférico fica na aba Periféricos. */
+          var okPerif = state.perifericos.filter(function(p){ return p.ok; }).length;
+          $("#adm-box-summary").innerHTML =
+            sensorRow(ICONS.door, "Portinhola", "Reed da caixa de inox", '<span class="badge badge-ok">Fechada</span>') +
+            sensorRow(ICONS.ir, "Encomendas dentro", n ? "Barreira IR interrompida" : "Barreira IR livre — caixa vazia",
               n ? '<span class="badge badge-warn">' + n + ' dentro</span>' : '<span class="badge badge-ok">Vazia</span>') +
-            sensorRow(ICONS.batt, "Fonte nobreak + bateria", "12 V na caixa externa IP65", '<span class="badge badge-ok">12,6 V</span>') +
-            sensorRow(ICONS.wifi, "Wi-Fi", "Antena SMA na lateral da caixa externa", '<span class="badge badge-neutral">−58 dBm</span>');
+            sensorRow(ICONS.chip, "Periféricos", okPerif + " de " + state.perifericos.length + " respondendo",
+              '<span class="badge ' + (okPerif === state.perifericos.length ? "badge-ok" : "badge-danger") + '">' +
+              (okPerif === state.perifericos.length ? "Tudo OK" : "Verificar") + '</span>');
 
+          var retiradas = state.encomendas.filter(function(e){ return e.status === "retirada"; }).length;
+          $("#adm-enc-count").textContent = n + " aguardando · " + retiradas + (retiradas === 1 ? " retirada" : " retiradas");
           var lista = state.encomendas.filter(function(e){
             return state.admFilter === "todas" || e.status === state.admFilter;
           });
@@ -1201,32 +1621,24 @@
               ? "Moradores avisados · aguardando abertura"
               : "Retirada por " + esc(enc.retiradoPor || "—") + " · " + enc.retiradoEm;
             return '<div class="enc">' + thumbHtml(enc) +
-              '<div class="info"><div class="title">Bloco ' + enc.bloco + ' · Unidade ' + enc.unidade + ' ' + badge + '</div>' +
+              '<div class="info"><div class="title">Bloco ' + esc(enc.bloco) + ' · Unidade ' + esc(enc.unidade) + ' ' + badge + '</div>' +
               '<div class="meta"><span class="mono">' + enc.id + '</span> · depositada ' + enc.quando + '</div>' +
               '<div class="meta">' + meta2 + '</div></div></div>';
           }).join("") : '<div class="empty">Nenhuma encomenda neste filtro.</div>';
 
-          $("#adm-units").innerHTML = state.unidades.map(function(u){
-            var moradores = u.tag === "A-101"
-              ? state.moradores101.filter(function(p){ return p.status === "ativo"; }).length + " ativos" +
-                (state.moradores101.some(function(p){ return p.status === "convidado"; }) ? " + convite pendente" : "")
-              : u.moradores + (u.moradores === 1 ? " morador" : " moradores");
-            var badge = u.status === "ativa" ? '<span class="badge badge-ok">Ativa</span>' : '<span class="badge badge-warn">Pendente</span>';
-            return '<div class="unit-row"><span class="unit-tag">' + u.tag + '</span>' +
-              '<div class="info"><b>Unidade ' + u.tag + '</b> ' + badge +
-              '<div class="muted small">' + moradores + ' · ' + u.titular + '</div></div></div>';
-          }).join("");
-
-          $("#adm-log").innerHTML = state.aberturas.map(logItem).join("");
+          renderCadastro();
+          renderPerifericos();
+          $("#adm-log").innerHTML = state.aberturas.slice(0, 6).map(logItem).join("");
         }
 
         function renderAll(){
           renderCounts();
+          renderEntOptions();
           renderMorador();
           renderAdministrador();
         }
 
-        renderUnits();
+        renderEntOptions();
         renderVf();
         renderAll();
         /* Abriu pelo link de um perfil (?perfil=entregador|morador|
