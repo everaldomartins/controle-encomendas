@@ -270,7 +270,7 @@
       body.entregador-locked footer{display:none}
       body.entregador-locked .wrap{padding-top:22px}
       /* Entrada pelo link do perfil (?perfil=entregador|morador|administrador,
-         ?qr=piloto, #morador...): a classe entra antes da primeira pintura,
+         ?qr=caixa, #morador...): a classe entra antes da primeira pintura,
          para a tela inicial nem piscar — cada link cai direto no seu perfil,
          sem escolha de área. */
       html.perfil-direct .seg,
@@ -307,7 +307,7 @@
   <body>
     <script>
       /* O link já dispara o perfil: ?perfil=entregador, ?perfil=morador ou
-         ?perfil=administrador (o QR da caixa, ?qr=piloto, é o do
+         ?perfil=administrador (o QR da caixa, ?qr=caixa, é o do
          entregador). Marca antes de pintar qualquer tela, para a tela
          inicial e a escolha de perfil nem aparecerem. */
       (function(){
@@ -319,11 +319,9 @@
           if (q.has("qr") || q.has("caixa") || bruto === "entregador" ||
               /\/c\//.test(window.location.pathname) || /entregador|\/c\//.test(hash)) perfil = "entregador";
           else if (bruto === "morador" || bruto === "moradores" || q.has("morador") || q.has("moradores") ||
-              /^\/morador\/?$/.test(window.location.pathname) || /morador/.test(hash)) perfil = "morador";
+              /morador/.test(hash)) perfil = "morador";
           else if (bruto === "administrador" || bruto === "admin" || bruto === "sindico" ||
-              q.has("administrador") || q.has("admin") ||
-              /^\/(administrador|admin|sindico)\/?$/.test(window.location.pathname) ||
-              /administrador|admin|sindico/.test(hash)) perfil = "administrador";
+              q.has("administrador") || q.has("admin") || /administrador|admin|sindico/.test(hash)) perfil = "administrador";
           if (perfil){
             document.documentElement.classList.add("perfil-direct", "perfil-" + perfil);
             document.documentElement.setAttribute("data-perfil-direct", perfil);
@@ -338,7 +336,7 @@
         </div>
         <div>
           <h1>Encomendas</h1>
-          <div class="sub">Residencial Safira · caixa piloto</div>
+          <div class="sub">Residencial Safira · caixa de encomendas</div>
         </div>
         <div class="spacer"></div>
         <span class="box-pill"><span class="dot" aria-hidden="true"></span><span class="pill-text">Caixa online</span><span aria-hidden="true" class="pill-text">·</span><span id="pill-count">2 aguardando</span></span>
@@ -370,8 +368,8 @@
           </div>
           <div class="hero-stats">
             <div class="hero-stat"><b id="hero-aguardando">2</b><span>encomendas aguardando retirada</span></div>
-            <div class="hero-stat"><b id="hero-unidades">4</b><span>unidades no piloto</span></div>
-            <div class="hero-stat"><b>1</b><span>caixa piloto, entrada do condomínio</span></div>
+            <div class="hero-stat"><b id="hero-unidades">4</b><span>unidades cadastradas</span></div>
+            <div class="hero-stat"><b>1</b><span>caixa na entrada do condomínio</span></div>
             <div class="hero-stat"><b>Online</b><span>caixa conectada</span></div>
           </div>
         </div>
@@ -425,7 +423,7 @@
           <div class="qr-note">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg>
             <div>
-              <b>Caixa piloto · Residencial Safira</b>
+              <b>Caixa de encomendas · Residencial Safira</b>
               <div class="small muted">Confira o bloco e a unidade antes de continuar.</div>
             </div>
           </div>
@@ -469,7 +467,7 @@
           <p class="muted small" style="margin:4px 0 8px">Coloque a encomenda na caixa, feche a portinhola e confirme aqui. Os moradores da unidade são avisados na hora.</p>
           <ul class="summary-list">
             <li><span class="muted">Condomínio</span><b>Residencial Safira</b></li>
-            <li><span class="muted">Caixa</span><b>Piloto · entrada</b></li>
+            <li><span class="muted">Caixa</span><b>Entrada do condomínio</b></li>
             <li><span class="muted">Destino</span><b id="ent-sum-unit">Bloco A · Unidade 101</b></li>
             <li><span class="muted">Foto</span><b id="ent-sum-photo">Foto anexada</b></li>
           </ul>
@@ -582,7 +580,7 @@
           <div class="section-head">
             <div>
               <h2 style="margin-bottom:2px">Painel do administrador</h2>
-              <div class="muted small">Residencial Safira · caixa piloto · Everaldo (administrador)</div>
+              <div class="muted small">Residencial Safira · Everaldo (administrador)</div>
             </div>
             <div class="spacer"></div>
             <button class="btn btn-sm" id="adm-logout">Sair</button>
@@ -591,7 +589,7 @@
           <div class="stats">
             <div class="stat"><b id="adm-stat-wait">2</b><span>aguardando retirada</span></div>
             <div class="stat"><b id="adm-stat-done">1</b><span>retiradas registradas</span></div>
-            <div class="stat"><b id="adm-stat-units">4</b><span>unidades no piloto</span></div>
+            <div class="stat"><b id="adm-stat-units">4</b><span>unidades cadastradas</span></div>
           </div>
 
           <div class="stack">
@@ -738,7 +736,7 @@
 
         /* ---------- navegação ----------
            Cada link já dispara o seu perfil:
-             ?perfil=entregador     (ou o QR da caixa, ?qr=piloto)
+             ?perfil=entregador     (ou o QR da caixa, ?qr=caixa)
              ?perfil=morador
              ?perfil=administrador
            Quem abre por um desses links cai direto na área daquele perfil,
@@ -787,12 +785,12 @@
         $$("[data-go]").forEach(function(b){ b.addEventListener("click", function(){ go(b.getAttribute("data-go")); }); });
         $$("[data-perfil-exit]").forEach(function(b){ b.addEventListener("click", sairDoPerfil); });
         /* Simula o escaneamento: mesmo destino de abrir o endereço do QR
-           (?qr=piloto / /c/piloto) — direto no entregador, sem passar
+           (?qr=caixa / /c/caixa) — direto no entregador, sem passar
            pela tela inicial nem pela escolha de perfil. */
         var qrBtn = $("#qr-simulate");
         if (qrBtn) qrBtn.addEventListener("click", function(){
           document.documentElement.classList.add("perfil-direct", "perfil-entregador");
-          try{ window.history.pushState(null, "", "?qr=piloto"); }catch(e){}
+          try{ window.history.pushState(null, "", "?qr=caixa"); }catch(e){}
           travarPerfil("entregador");
           go("entregador", { semEndereco: true });
         });
@@ -920,7 +918,7 @@
         function encRowMorador(enc){
           return '<div class="enc">' + thumbHtml(enc) +
             '<div class="info"><div class="title">Encomenda na caixa <span class="badge badge-warn">Aguardando</span></div>' +
-            '<div class="meta">Depositada ' + enc.quando + ' · <span class="mono">' + enc.id + '</span> · caixa piloto</div>' +
+            '<div class="meta">Depositada ' + enc.quando + ' · <span class="mono">' + enc.id + '</span> · entrada do condomínio</div>' +
             '<div class="meta">Todos os moradores da unidade foram avisados.</div></div>' +
             '<div class="enc-action"><button class="btn btn-primary" data-open="' + enc.id + '">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>' +
@@ -1002,7 +1000,7 @@
         function abrirModal(id){
           abrindoId = id;
           var enc = state.encomendas.filter(function(e){ return e.id === id; })[0];
-          $("#open-desc").textContent = "Encomenda " + id + ", depositada " + (enc ? enc.quando : "") + " na caixa piloto. Primeiro confirme que você está na frente dela.";
+          $("#open-desc").textContent = "Encomenda " + id + ", depositada " + (enc ? enc.quando : "") + " na caixa de encomendas. Primeiro confirme que você está na frente dela.";
           $("#open-step-1").classList.remove("hidden");
           $("#open-step-2").classList.add("hidden");
           $("#open-progress").classList.add("hidden");
@@ -1178,7 +1176,7 @@
         renderVf();
         renderAll();
         /* Abriu pelo link de um perfil (?perfil=entregador|morador|
-           administrador, ou o QR ?qr=piloto): entra direto naquele
+           administrador, ou o QR ?qr=caixa): entra direto naquele
            perfil, já na sessão isolada — a tela inicial nem aparece. */
         var perfilDoLink = document.documentElement.getAttribute("data-perfil-direct");
         if (perfilDoLink){
