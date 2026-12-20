@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "controle-encomendas"
-database_id = "PREENCHER_APOS_CRIAR_O_D1"
+database_id = "6bf84d48-df24-40a5-b09e-0c6f0a5ed281"
 
 [[r2_buckets]]
 binding = "FOTOS"
