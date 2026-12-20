@@ -34,9 +34,13 @@ async function api(request, env, path) {
         .bind(userId, administrador.email, administrador.nome, administrador.telefone || null),
     ]);
     const user = await db.prepare("SELECT id FROM usuarios WHERE email=?").bind(administrador.email).first();
-    await db.prepare("INSERT OR IGNORE INTO administradores (condominio_id,usuario_id) VALUES (?,?)")
-      .bind(condId, user.id).run();
-    return json({ condominio_id: condId, usuario_id: user.id }, 201);
+    const caixaId = id();
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO administradores (condominio_id,usuario_id) VALUES (?,?)").bind(condId, user.id),
+      db.prepare("INSERT INTO caixas (id,condominio_id,nome,local,token_hash) VALUES (?,?,?,?,?)")
+        .bind(caixaId, condId, "Caixa de encomendas", "Entrada do condomínio", id()),
+    ]);
+    return json({ condominio_id: condId, usuario_id: user.id, caixa_id: caixaId }, 201);
   }
 
   if (path === "/api/condominios" && request.method === "GET") {
