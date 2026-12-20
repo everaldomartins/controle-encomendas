@@ -156,6 +156,18 @@
       .success-icon svg{width:36px;height:36px}
       .center{text-align:center}
 
+      /* fluxo rápido do entregador: tocar avança, voltar sempre à vista */
+      #ent-p1,#ent-p2,#ent-p3{scroll-margin-top:84px}
+      .dest-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:14px}
+      .dest-bar .dest-info{flex:1;min-width:160px}
+      .dest-bar .dest-info span{display:block;font-size:12px;font-weight:700;color:var(--muted)}
+      .dest-bar .dest-info b{font-size:17px}
+      .tap-hint{text-align:center;color:var(--muted);font-size:13.5px;font-weight:600;margin:14px 0 0}
+      .confirm-photo{margin-top:12px;aspect-ratio:16/9}
+      .units button{transition:transform .12s ease,background .12s ease,border-color .12s ease}
+      .units button:active{transform:scale(.97)}
+      @media (prefers-reduced-motion:reduce){ .units button{transition:none} .units button:active{transform:none} }
+
       /* ---------- encomenda rows ---------- */
       .enc{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
       .enc:last-child{border-bottom:0;padding-bottom:2px}
@@ -415,7 +427,7 @@
       <!-- ================= ENTREGADOR ================= -->
       <section class="view" id="view-entregador" aria-label="Área do entregador">
         <h2>Olá entregador, vou te guiar na entrega de seu cliente</h2>
-        <p class="lede">Indique a unidade, fotografe a encomenda e confirme o depósito.</p>
+        <p class="lede">Toque na unidade, fotografe a encomenda e confirme o depósito — poucos toques, sem botão de continuar.</p>
 
         <div class="steps" id="ent-steps" aria-hidden="true">
           <span class="step on" data-step="1"><span class="n">1</span>Unidade</span>
@@ -440,35 +452,36 @@
           </div>
           <h3>Unidade</h3>
           <div class="units mt" id="ent-units" role="group" aria-label="Escolher unidade"></div>
-          <button class="btn btn-primary btn-block mt" id="ent-to-photo" disabled>Continuar para a foto</button>
+          <p class="tap-hint">Toque na unidade e você avança direto para a foto.</p>
         </div>
 
         <!-- passo 2 -->
         <div class="card hidden" id="ent-p2">
-          <h3>Fotografe a encomenda</h3>
-          <p class="muted small" style="margin:4px 0 14px">A foto vai para os moradores da unidade <b id="ent-photo-unit">A-101</b>, para reconhecerem o pacote. Enquadre a etiqueta, sem mostrar dados de outras entregas.</p>
+          <div class="dest-bar">
+            <div class="dest-info"><span>Destino escolhido</span><b id="ent-dest-2">Bloco A · Unidade 101</b></div>
+            <button class="btn btn-sm" id="ent-back-1">← Voltar e trocar</button>
+          </div>
+          <h3 tabindex="-1">Fotografe a encomenda</h3>
+          <p class="muted small" style="margin:4px 0 14px">A foto vai para os moradores desta unidade, para reconhecerem o pacote. Enquadre a etiqueta, sem mostrar dados de outras entregas.</p>
           <div class="viewfinder" id="ent-vf">
             <span id="ent-vf-content"></span>
             <span class="frame" aria-hidden="true"></span>
             <span class="vf-label" id="ent-vf-label">Foto da encomenda</span>
           </div>
           <div class="row mt">
-            <label class="btn grow" for="ent-file" style="min-height:48px">
+            <label class="btn btn-primary grow" for="ent-file" style="min-height:52px">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
               Tirar ou escolher foto
             </label>
             <input type="file" id="ent-file" accept="image/*" capture="environment" class="hidden" />
             <button class="btn" id="ent-example">Usar esta foto</button>
           </div>
-          <div class="row mt">
-            <button class="btn btn-ghost" id="ent-back-1">← Voltar</button>
-            <button class="btn btn-primary grow" id="ent-to-confirm">Revisar depósito</button>
-          </div>
+          <p class="tap-hint">Ao escolher a foto, você avança direto para confirmar.</p>
         </div>
 
         <!-- passo 3 -->
         <div class="card hidden" id="ent-p3">
-          <h3>Confirmar depósito</h3>
+          <h3 tabindex="-1">Confirmar depósito</h3>
           <p class="muted small" style="margin:4px 0 8px">Coloque a encomenda na caixa, feche a portinhola e confirme aqui. Os moradores da unidade são avisados na hora.</p>
           <ul class="summary-list">
             <li><span class="muted">Condomínio</span><b>Residencial Safira</b></li>
@@ -476,9 +489,13 @@
             <li><span class="muted">Destino</span><b id="ent-sum-unit">Bloco A · Unidade 101</b></li>
             <li><span class="muted">Foto</span><b id="ent-sum-photo">Foto anexada</b></li>
           </ul>
+          <div class="viewfinder confirm-photo" id="ent-confirm-photo" aria-label="Foto que será enviada aos moradores"></div>
           <div class="row mt">
-            <button class="btn btn-ghost" id="ent-back-2">← Voltar</button>
+            <button class="btn" id="ent-back-2">← Voltar</button>
             <button class="btn btn-primary grow" id="ent-confirm">Depositei e fechei a caixa</button>
+          </div>
+          <div class="center" style="margin-top:6px">
+            <button class="btn btn-ghost btn-sm" id="ent-change-unit-3">Errou a unidade? Voltar para trocar</button>
           </div>
         </div>
 
@@ -818,6 +835,7 @@
 
         /* ---------- entregador ---------- */
         var UNIDADES = ["101","102","201","202","301","302"];
+        var entAdvanceTimer = null;
         function renderUnits(){
           $("#ent-units").innerHTML = UNIDADES.map(function(u){
             var sel = state.ent.unidade === u;
@@ -827,12 +845,33 @@
             b.addEventListener("click", function(){
               state.ent.unidade = b.getAttribute("data-unit");
               renderUnits();
-              $("#ent-to-photo").disabled = false;
-              $("#ent-to-photo").textContent = "Continuar — Bloco " + state.ent.bloco + ", unidade " + state.ent.unidade;
+              /* Poucos cliques: tocar na unidade já passa para a foto,
+                 sem botão de continuar. A pausa curta só mostra a escolha
+                 marcada; tocar em outra unidade nesse instante troca o
+                 destino, e na tela da foto dá para voltar e trocar. */
+              clearTimeout(entAdvanceTimer);
+              entAdvanceTimer = setTimeout(irParaFoto, 220);
             });
           });
         }
-        function entStep(n){
+        function destinoEnt(){
+          return "Bloco " + state.ent.bloco + " · Unidade " + state.ent.unidade;
+        }
+        function irParaFoto(){
+          if (!state.ent.unidade) return;
+          $("#ent-dest-2").textContent = destinoEnt();
+          renderVf(); entStep(2, true);
+        }
+        function irParaConfirmar(){
+          $("#ent-sum-unit").textContent = destinoEnt();
+          $("#ent-sum-photo").textContent = state.ent.fotoExemplo ? "Foto anexada" : "Foto enviada por você";
+          $("#ent-confirm-photo").innerHTML = state.ent.fotoUrl
+            ? '<img src="' + state.ent.fotoUrl + '" alt="Foto escolhida da encomenda" />'
+            : parcelSvg("#e86a2c", true);
+          entStep(3, true);
+        }
+        function entStep(n, mover){
+          clearTimeout(entAdvanceTimer);
           [1,2,3].forEach(function(i){
             $("#ent-p" + i).classList.toggle("hidden", i !== n);
             var chip = $('.step[data-step="' + i + '"]');
@@ -841,6 +880,15 @@
           });
           $("#ent-done").classList.add("hidden");
           $("#ent-steps").classList.remove("hidden");
+          if (mover){
+            var card = $("#ent-p" + n);
+            var suave = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            card.scrollIntoView({ block: "start", behavior: suave ? "smooth" : "auto" });
+            var alvo = n === 1
+              ? ($('#ent-units button[aria-pressed="true"]') || card.querySelector("h3"))
+              : card.querySelector("h3");
+            if (alvo) alvo.focus({ preventScroll: true });
+          }
         }
         function renderVf(){
           var c = $("#ent-vf-content");
@@ -856,32 +904,27 @@
           b.addEventListener("click", function(){
             state.ent.bloco = b.getAttribute("data-bloco");
             $$("#ent-blocos button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+            clearTimeout(entAdvanceTimer);
             renderUnits();
-            if (state.ent.unidade) $("#ent-to-photo").textContent = "Continuar — Bloco " + state.ent.bloco + ", unidade " + state.ent.unidade;
           });
         });
-        $("#ent-to-photo").addEventListener("click", function(){
-          $("#ent-photo-unit").textContent = state.ent.bloco + "-" + state.ent.unidade;
-          renderVf(); entStep(2);
-        });
-        $("#ent-back-1").addEventListener("click", function(){ entStep(1); });
+        /* Errou a unidade: voltar fica na tela seguinte, no topo, e a
+           unidade escolhida continua marcada para tocar em outra. */
+        $("#ent-back-1").addEventListener("click", function(){ entStep(1, true); });
+        $("#ent-change-unit-3").addEventListener("click", function(){ entStep(1, true); });
         $("#ent-file").addEventListener("change", function(ev){
           var f = ev.target.files && ev.target.files[0];
           if (!f) return;
           state.ent.fotoUrl = URL.createObjectURL(f);
           state.ent.fotoExemplo = false;
           renderVf();
-          toast("Foto anexada ao depósito.");
+          setTimeout(irParaConfirmar, 250);
         });
         $("#ent-example").addEventListener("click", function(){
           state.ent.fotoUrl = null; state.ent.fotoExemplo = true; renderVf();
+          irParaConfirmar();
         });
-        $("#ent-to-confirm").addEventListener("click", function(){
-          $("#ent-sum-unit").textContent = "Bloco " + state.ent.bloco + " · Unidade " + state.ent.unidade;
-          $("#ent-sum-photo").textContent = state.ent.fotoExemplo ? "Foto anexada" : "Foto enviada por você";
-          entStep(3);
-        });
-        $("#ent-back-2").addEventListener("click", function(){ entStep(2); });
+        $("#ent-back-2").addEventListener("click", function(){ entStep(2, true); });
         $("#ent-confirm").addEventListener("click", function(){
           var id = "ENC-" + (seq++);
           state.encomendas.unshift({
@@ -899,9 +942,12 @@
           toast("Depósito registrado para " + destino + ".");
         });
         function resetEnt(){
-          state.ent.unidade = null; state.ent.fotoUrl = null; state.ent.fotoExemplo = true;
-          $("#ent-to-photo").disabled = true;
-          $("#ent-to-photo").textContent = "Continuar para a foto";
+          clearTimeout(entAdvanceTimer);
+          state.ent.bloco = "A"; state.ent.unidade = null;
+          state.ent.fotoUrl = null; state.ent.fotoExemplo = true;
+          $$("#ent-blocos button").forEach(function(x){
+            x.setAttribute("aria-pressed", x.getAttribute("data-bloco") === "A" ? "true" : "false");
+          });
           renderUnits(); entStep(1);
         }
         $("#ent-again").addEventListener("click", resetEnt);
