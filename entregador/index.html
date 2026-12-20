@@ -435,7 +435,7 @@
           <div class="sub" id="appbar-sub">Residencial Safira · caixa de encomendas</div>
         </div>
         <div class="spacer"></div>
-        <span class="box-pill"><span class="dot" aria-hidden="true"></span><span class="pill-text">Caixa online</span><span aria-hidden="true" class="pill-text">·</span><span id="pill-count">2 aguardando</span></span>
+        <span class="box-pill"><span class="dot" aria-hidden="true"></span><span class="pill-text">Caixa online</span><span aria-hidden="true" class="pill-text">·</span><span id="pill-count">0 aguardando</span></span>
       </div>
     </header>
 
@@ -463,10 +463,10 @@
             <p>Uma plataforma só, com cada condomínio isolado: blocos, unidades, moradores, encomendas e caixa separados. O QR de cada caixa já abre o condomínio certo.</p>
           </div>
           <div class="hero-stats">
-            <div class="hero-stat"><b id="hero-condos">3</b><span>condomínios na plataforma</span></div>
+            <div class="hero-stat"><b id="hero-condos">1</b><span id="hero-condos-label">condomínio na plataforma</span></div>
             <div class="hero-stat"><b id="hero-unidades-total">0</b><span>unidades cadastradas no total</span></div>
             <div class="hero-stat"><b id="hero-aguardando-total">0</b><span>encomendas aguardando retirada</span></div>
-            <div class="hero-stat"><b id="hero-caixas">3</b><span>caixas online</span></div>
+            <div class="hero-stat"><b id="hero-caixas">1</b><span id="hero-caixas-label">caixa online</span></div>
           </div>
         </div>
 
@@ -508,7 +508,7 @@
 
         <div class="active-condo-bar" id="home-perfis">
           <h3>Áreas de <span id="home-active-nome">Residencial Safira</span></h3>
-          <span class="badge badge-ok" id="home-active-status">Ativo</span>
+          <span class="badge badge-warn" id="home-active-status">Implantação</span>
           <span class="badge badge-neutral" id="home-active-plano">Plano Plus</span>
         </div>
 
@@ -570,13 +570,13 @@
           <div class="blocos" id="ent-blocos" role="group" aria-label="Escolher bloco"></div>
           <h3>Unidade</h3>
           <div class="units mt" id="ent-units" role="group" aria-label="Escolher unidade"></div>
-          <p class="tap-hint">Toque na unidade e você avança direto para a foto.</p>
+          <p class="tap-hint" id="ent-tap-hint">Toque na unidade e você avança direto para a foto.</p>
         </div>
 
         <!-- passo 2 -->
         <div class="card hidden" id="ent-p2">
           <div class="dest-bar">
-            <div class="dest-info"><span>Destino escolhido</span><b id="ent-dest-2">Bloco A · Unidade 101</b></div>
+            <div class="dest-info"><span>Destino escolhido</span><b id="ent-dest-2">—</b></div>
             <button class="btn btn-sm" id="ent-back-1">← Voltar e trocar</button>
           </div>
           <h3 tabindex="-1">Fotografe a encomenda</h3>
@@ -604,7 +604,7 @@
           <ul class="summary-list">
             <li><span class="muted">Condomínio</span><b id="ent-sum-condo">Residencial Safira</b></li>
             <li><span class="muted">Caixa</span><b id="ent-sum-caixa">Entrada do condomínio</b></li>
-            <li><span class="muted">Destino</span><b id="ent-sum-unit">Bloco A · Unidade 101</b></li>
+            <li><span class="muted">Destino</span><b id="ent-sum-unit">—</b></li>
             <li><span class="muted">Foto</span><b id="ent-sum-photo">Foto anexada</b></li>
           </ul>
           <div class="viewfinder confirm-photo" id="ent-confirm-photo" aria-label="Foto que será enviada aos moradores"></div>
@@ -640,22 +640,28 @@
           <p class="lede">Entre com sua conta Google para ver as encomendas da sua unidade.</p>
           <div class="card login-card">
             <h3>Entrar</h3>
-            <p class="muted small" style="margin:4px 0 6px"><span id="mor-login-condo">Residencial Safira</span> · Unidade <b id="mor-login-unit">A-101</b></p>
+            <p class="muted small" style="margin:4px 0 6px"><span id="mor-login-condo">Residencial Safira</span> · Unidade <b id="mor-login-unit">a cadastrar</b></p>
+            <div id="mor-login-empty" class="hidden">
+              <p class="muted" style="margin:10px 0 2px">Nenhuma unidade cadastrada ainda neste condomínio.</p>
+              <p class="muted small" style="margin:0">O administrador cadastra os blocos e as unidades no painel dele. Depois disso, o morador entra aqui com a conta Google dele.</p>
+            </div>
+            <div id="mor-login-options">
             <button class="g-btn" data-mor-login="titular">
               <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-              <span><b id="mor-login-titular">Titular da unidade A-101</b><span>pode convidar e remover moradores</span></span>
+              <span><b id="mor-login-titular">Titular da unidade</b><span>pode convidar e remover moradores</span></span>
             </button>
             <button class="g-btn" data-mor-login="morador2">
               <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-              <span><b id="mor-login-morador2">Morador 2 da unidade A-101</b><span>recebe avisos e pode abrir a caixa</span></span>
+              <span><b id="mor-login-morador2">Morador 2 da unidade</b><span>recebe avisos e pode abrir a caixa</span></span>
             </button>
+            </div>
           </div>
         </div>
 
         <div id="mor-app" class="hidden">
           <div class="section-head">
             <div>
-              <h2 style="margin-bottom:2px" id="mor-unit-title">Unidade A-101</h2>
+              <h2 style="margin-bottom:2px" id="mor-unit-title">Unidade a cadastrar</h2>
               <div class="muted small" id="mor-who"></div>
             </div>
             <div class="spacer"></div>
@@ -666,7 +672,7 @@
             <div class="card">
               <div class="section-head">
                 <h3>Aguardando retirada</h3>
-                <span class="badge badge-warn" id="mor-wait-badge">1 na caixa</span>
+                <span class="badge badge-ok" id="mor-wait-badge">Nenhuma na caixa</span>
               </div>
               <div id="mor-enc-list"></div>
             </div>
@@ -728,11 +734,11 @@
           <nav class="adm-tabs" role="tablist" aria-label="Seções do administrador">
             <button role="tab" data-adm-tab="inicio" aria-selected="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
-              Início<span class="tab-badge hidden" id="adm-badge-inicio">1</span>
+              Início<span class="tab-badge hidden" id="adm-badge-inicio">0</span>
             </button>
             <button role="tab" data-adm-tab="encomendas" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
-              Encomendas<span class="tab-badge hidden" id="adm-badge-encomendas">2</span>
+              Encomendas<span class="tab-badge hidden" id="adm-badge-encomendas">0</span>
             </button>
             <button role="tab" data-adm-tab="cadastro" aria-selected="false">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M2 22h20"/><path d="M9 6h1M14 6h1M9 10h1M14 10h1M9 14h1M14 14h1"/><path d="M10 22v-3h4v3"/></svg>
@@ -751,10 +757,10 @@
           <!-- ===== Início: só o que precisa de atenção ===== -->
           <div data-adm-panel="inicio">
             <div class="stats stats-4">
-              <div class="stat"><b id="adm-stat-wait">2</b><span>aguardando retirada</span></div>
-              <div class="stat"><b id="adm-stat-pending">1</b><span>aprovações pendentes</span></div>
-              <div class="stat"><b id="adm-stat-units">4</b><span>unidades cadastradas</span></div>
-              <div class="stat"><b id="adm-stat-blocos">3</b><span>blocos cadastrados</span></div>
+              <div class="stat"><b id="adm-stat-wait">0</b><span>aguardando retirada</span></div>
+              <div class="stat"><b id="adm-stat-pending">0</b><span>aprovações pendentes</span></div>
+              <div class="stat"><b id="adm-stat-units">0</b><span>unidades cadastradas</span></div>
+              <div class="stat"><b id="adm-stat-blocos">0</b><span>blocos cadastrados</span></div>
             </div>
 
             <div class="stack">
@@ -762,7 +768,7 @@
                 <div class="card" id="adm-approvals-card">
                   <div class="section-head">
                     <h3>Aprovações pendentes</h3>
-                    <span class="badge badge-warn" id="adm-approval-badge">1</span>
+                    <span class="badge badge-ok" id="adm-approval-badge">0</span>
                   </div>
                   <div id="adm-approvals"></div>
                 </div>
@@ -804,6 +810,10 @@
           <!-- ===== Cadastro de blocos e unidades ===== -->
           <div data-adm-panel="cadastro" class="hidden">
             <div class="stack">
+              <div class="card hidden" id="adm-cadastro-vazio">
+                <h3 id="adm-cadastro-vazio-title">Comece pelo primeiro bloco</h3>
+                <p class="muted" style="margin:4px 0 0" id="adm-cadastro-vazio-text">Nenhum bloco nem unidade cadastrado ainda. Cadastre um bloco e, em seguida, as unidades dele — elas já aparecem para o entregador escolher.</p>
+              </div>
               <div class="grid grid-2">
                 <div class="card">
                   <h3>Novo bloco</h3>
@@ -811,7 +821,7 @@
                   <form id="adm-bloco-form">
                     <div class="field">
                       <label for="adm-bloco-input">Nome do bloco</label>
-                      <input type="text" id="adm-bloco-input" placeholder="Ex.: D" maxlength="10" autocomplete="off" />
+                      <input type="text" id="adm-bloco-input" placeholder="Ex.: A" maxlength="10" autocomplete="off" />
                       <div class="hint">Letra ou nome curto, como aparece para o entregador.</div>
                     </div>
                     <button class="btn btn-brand btn-block" type="submit">Adicionar bloco</button>
@@ -959,7 +969,7 @@
         "use strict";
 
         /* ---------- estado (só nesta sessão; sem backend) ---------- */
-        var seq = 1044;
+        var seq = 1001;
 
         /* ---------- multi-condomínio ----------
            Cada condomínio é um cliente isolado: blocos, unidades,
@@ -980,82 +990,31 @@
             { grupo:"Energia", icon:"batt", nome:"Bateria do nobreak", detalhe:"Segura a caixa se faltar energia", status:"Carregada", nivel:"ok", leitura:"12,6 V", ok:true }
           ];
         }
+        /* Contas de acesso da unidade do morador, criadas quando ele entra
+           pela primeira vez numa unidade já cadastrada. */
         function moradoresPadrao(tag){
           return [
             { nome:"Titular da unidade " + tag, papel:"titular", status:"ativo", conta:"titular" },
-            { nome:"Morador 2 da unidade " + tag, papel:"morador", status:"ativo", conta:"morador2" },
-            { nome:"Morador 3 (convidado)", papel:"morador", status:"convidado", conta:null }
+            { nome:"Morador 2 da unidade " + tag, papel:"morador", status:"ativo", conta:"morador2" }
           ];
         }
+        /* Dados limpos para o cadastro real: só o Residencial Safira,
+           sem blocos, unidades, encomendas, moradores nem registros.
+           Outros condomínios entram pelo formulário "Novo condomínio",
+           também vazios, para o administrador cadastrar blocos e unidades. */
         var condominios = [
           {
             slug:"residencial-safira", nome:"Residencial Safira",
             local:"Itaquera · São Paulo", caixaLocal:"Entrada do condomínio",
             plano:"Plus", adminNome:"Everaldo",
-            moradorBloco:"A", moradorUnidade:"101",
-            blocos:["A", "B", "C"],
-            unidades:[
-              { bloco:"A", numero:"101", moradores:3, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"A", numero:"102", moradores:2, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"B", numero:"201", moradores:1, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"B", numero:"302", moradores:1, status:"pendente", titular:"Titular aguardando aprovação" }
-            ],
-            encomendas:[
-              { id:"ENC-1042", bloco:"A", unidade:"101", status:"aguardando", quando:"hoje, 10:24", fotoUrl:null, cor:"#e86a2c", retiradoPor:null, retiradoEm:null },
-              { id:"ENC-1043", bloco:"B", unidade:"201", status:"aguardando", quando:"hoje, 11:07", fotoUrl:null, cor:"#14544a", retiradoPor:null, retiradoEm:null },
-              { id:"ENC-1039", bloco:"A", unidade:"101", status:"retirada", quando:"ontem, 15:40", fotoUrl:null, cor:"#7a5c00", retiradoPor:"Morador 2 da unidade A-101", retiradoEm:"ontem, 18:12" }
-            ],
-            moradores:moradoresPadrao("A-101"),
+            moradorBloco:null, moradorUnidade:null,
+            blocos:[],
+            unidades:[],
+            encomendas:[],
+            moradores:[],
             perifericos:perifericosPadrao("−58"),
             perifAtualizado:null,
-            aberturas:[
-              { texto:"<b>Morador 2 da unidade A-101</b> abriu a caixa e retirou a <span class='mono'>ENC-1039</span>", quando:"ontem, 18:12", unidade:"A-101" },
-              { texto:"<b>Titular da unidade A-101</b> convidou um morador para a unidade", quando:"ontem, 09:03", unidade:"A-101" }
-            ]
-          },
-          {
-            slug:"residencial-exemplo-jardim", nome:"Residencial Exemplo Jardim",
-            local:"Condomínio de exemplo", caixaLocal:"Portaria",
-            plano:"Essencial", adminNome:"Administrador do condomínio",
-            moradorBloco:"1", moradorUnidade:"101",
-            blocos:["1", "2"],
-            unidades:[
-              { bloco:"1", numero:"101", moradores:2, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"1", numero:"102", moradores:1, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"2", numero:"201", moradores:2, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"2", numero:"202", moradores:0, status:"inativa", titular:"Sem titular ainda" }
-            ],
-            encomendas:[
-              { id:"ENC-2041", bloco:"1", unidade:"101", status:"aguardando", quando:"hoje, 09:12", fotoUrl:null, cor:"#14544a", retiradoPor:null, retiradoEm:null },
-              { id:"ENC-2038", bloco:"2", unidade:"201", status:"retirada", quando:"ontem, 14:05", fotoUrl:null, cor:"#7a5c00", retiradoPor:"Titular da unidade 2-201", retiradoEm:"ontem, 19:40" }
-            ],
-            moradores:moradoresPadrao("1-101"),
-            perifericos:perifericosPadrao("−64"),
-            perifAtualizado:null,
-            aberturas:[
-              { texto:"<b>Titular da unidade 2-201</b> abriu a caixa e retirou a <span class='mono'>ENC-2038</span>", quando:"ontem, 19:40", unidade:"2-201" }
-            ]
-          },
-          {
-            slug:"edificio-exemplo-central", nome:"Edifício Exemplo Central",
-            local:"Condomínio de exemplo", caixaLocal:"Hall de entrada",
-            plano:"Plus", adminNome:"Administrador do condomínio",
-            moradorBloco:"T1", moradorUnidade:"201",
-            blocos:["T1"],
-            unidades:[
-              { bloco:"T1", numero:"101", moradores:1, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"T1", numero:"102", moradores:2, status:"ativa", titular:"Titular aprovado" },
-              { bloco:"T1", numero:"201", moradores:2, status:"ativa", titular:"Titular aprovado" }
-            ],
-            encomendas:[
-              { id:"ENC-3017", bloco:"T1", unidade:"102", status:"aguardando", quando:"hoje, 08:47", fotoUrl:null, cor:"#e86a2c", retiradoPor:null, retiradoEm:null }
-            ],
-            moradores:moradoresPadrao("T1-201"),
-            perifericos:perifericosPadrao("−51"),
-            perifAtualizado:null,
-            aberturas:[
-              { texto:"<b>Titular da unidade T1-201</b> convidou um morador para a unidade", quando:"ontem, 20:15", unidade:"T1-201" }
-            ]
+            aberturas:[]
           }
         ];
         var state = {
@@ -1065,7 +1024,7 @@
           administrador: false,
           admFilter: "todas",
           admTab: "inicio",       // inicio | encomendas | cadastro | perifericos | condominio
-          ent: { bloco: "A", unidade: null, fotoUrl: null, fotoExemplo: true },
+          ent: { bloco: null, unidade: null, fotoUrl: null, fotoExemplo: true },
           /* apontam para o condomínio ativo; trocar de condomínio troca
              estas referências (ver ativarCondo) */
           encomendas: condominios[0].encomendas,
@@ -1077,7 +1036,19 @@
           aberturas: condominios[0].aberturas
         };
         function condo(){ return state.condo; }
-        function tagMorador(){ return condo().moradorBloco + "-" + condo().moradorUnidade; }
+        /* A área do morador acompanha o cadastro: vale a primeira unidade
+           ativa; sem nenhuma unidade cadastrada, não há login de morador. */
+        function unidadeMorador(){
+          var c = condo();
+          var atual = state.unidades.filter(function(u){
+            return u.bloco === c.moradorBloco && u.numero === c.moradorUnidade && u.status === "ativa";
+          })[0];
+          return atual || state.unidades.filter(function(u){ return u.status === "ativa"; })[0] || null;
+        }
+        function tagMorador(){
+          var u = unidadeMorador();
+          return u ? u.bloco + "-" + u.numero : null;
+        }
         function statusCondo(c){
           return c.unidades.some(function(u){ return u.status === "ativa"; }) ? "Ativo" : "Implantação";
         }
@@ -1186,7 +1157,9 @@
           $("#pill-count").textContent = n + " aguardando";
           /* tela inicial é da plataforma: soma todos os condomínios */
           $("#hero-condos").textContent = condominios.length;
+          $("#hero-condos-label").textContent = condominios.length === 1 ? "condomínio na plataforma" : "condomínios na plataforma";
           $("#hero-caixas").textContent = condominios.length;
+          $("#hero-caixas-label").textContent = condominios.length === 1 ? "caixa online" : "caixas online";
           $("#hero-unidades-total").textContent = condominios.reduce(function(t, c){ return t + c.unidades.length; }, 0);
           $("#hero-aguardando-total").textContent = condominios.reduce(function(t, c){
             return t + c.encomendas.filter(function(e){ return e.status === "aguardando"; }).length;
@@ -1212,11 +1185,14 @@
           $("#ent-qr-condo").textContent = "Caixa de encomendas · " + c.nome;
           $("#ent-sum-condo").textContent = c.nome;
           $("#ent-sum-caixa").textContent = c.caixaLocal;
+          var tag = tagMorador();
           $("#mor-login-condo").textContent = c.nome;
-          $("#mor-login-unit").textContent = tagMorador();
-          $("#mor-login-titular").textContent = "Titular da unidade " + tagMorador();
-          $("#mor-login-morador2").textContent = "Morador 2 da unidade " + tagMorador();
-          $("#mor-unit-title").textContent = "Unidade " + tagMorador();
+          $("#mor-login-unit").textContent = tag || "a cadastrar";
+          $("#mor-login-titular").textContent = tag ? "Titular da unidade " + tag : "Titular da unidade";
+          $("#mor-login-morador2").textContent = tag ? "Morador 2 da unidade " + tag : "Morador 2 da unidade";
+          $("#mor-unit-title").textContent = tag ? "Unidade " + tag : "Unidade a cadastrar";
+          $("#mor-login-options").classList.toggle("hidden", !tag);
+          $("#mor-login-empty").classList.toggle("hidden", !!tag);
           $("#adm-login-nome").textContent = c.adminNome + " — administrador";
           $("#adm-login-sub").textContent = "conta Google · " + c.nome;
           $("#adm-header-sub").textContent = c.nome + " · " + c.adminNome + " (administrador)";
@@ -1302,11 +1278,11 @@
             caixaLocal: $("#novo-condo-caixa").value.trim() || "Entrada do condomínio",
             plano: $("#novo-condo-plano").value,
             adminNome: "Administrador do condomínio",
-            moradorBloco: "A", moradorUnidade: "101",
-            blocos: ["A"],
-            unidades: [{ bloco:"A", numero:"101", moradores:0, status:"pendente", titular:"Titular aguardando aprovação" }],
+            moradorBloco: null, moradorUnidade: null,
+            blocos: [],
+            unidades: [],
             encomendas: [],
-            moradores: moradoresPadrao("A-101"),
+            moradores: [],
             perifericos: perifericosPadrao("−60"),
             perifAtualizado: null,
             aberturas: [{ texto:"<b>Plataforma</b> cadastrou o condomínio <b>" + esc(nome) + "</b>", quando: agora(), unidade:"—" }]
@@ -1314,7 +1290,7 @@
           condominios.push(novo);
           ev.target.reset();
           ativarCondo(novo.slug);
-          toast(nome + " cadastrado. Entre como administrador para aprovar a primeira unidade e cadastrar blocos e unidades.");
+          toast(nome + " cadastrado, sem blocos nem unidades. Entre como administrador para cadastrar os blocos e as unidades.");
           $("#home-perfis").scrollIntoView({ block:"start", behavior:"smooth" });
         });
 
@@ -1386,9 +1362,10 @@
           var blocos = blocosComUnidades();
           if (blocos.indexOf(state.ent.bloco) === -1) state.ent.bloco = blocos[0] || state.blocos[0] || null;
           if (state.ent.unidade && unidadesDoBloco(state.ent.bloco).indexOf(state.ent.unidade) === -1) state.ent.unidade = null;
+          $("#ent-tap-hint").classList.toggle("hidden", !blocos.length);
           $("#ent-blocos").innerHTML = blocos.length ? blocos.map(function(b){
             return '<button data-bloco="' + esc(b) + '" aria-pressed="' + (b === state.ent.bloco) + '">' + esc(b) + '</button>';
-          }).join("") : '<p class="muted small" style="margin:0">Nenhum bloco com unidade ativa no cadastro.</p>';
+          }).join("") : '<p class="muted" style="margin:0">Nenhum bloco cadastrado ainda neste condomínio.</p>';
           $$("#ent-blocos button").forEach(function(btn){
             btn.addEventListener("click", function(){
               state.ent.bloco = btn.getAttribute("data-bloco");
@@ -1404,7 +1381,7 @@
           $("#ent-units").innerHTML = numeros.length ? numeros.map(function(u){
             var sel = state.ent.unidade === u;
             return '<button data-unit="' + esc(u) + '" aria-pressed="' + sel + '">' + esc(u) + '<small>Bloco ' + esc(state.ent.bloco) + '</small></button>';
-          }).join("") : '<p class="muted small" style="margin:0;grid-column:1/-1">Nenhuma unidade ativa neste bloco. Cadastre no painel do administrador.</p>';
+          }).join("") : '<p class="muted" style="margin:0;grid-column:1/-1">Nenhuma unidade disponível para entrega ainda. O administrador cadastra blocos e unidades no painel dele.</p>';
           $$("#ent-units button").forEach(function(b){
             b.addEventListener("click", function(){
               state.ent.unidade = b.getAttribute("data-unit");
@@ -1511,10 +1488,21 @@
 
         /* ---------- morador ---------- */
         function moradorNome(){
-          return (state.morador === "titular" ? "Titular da unidade " : "Morador 2 da unidade ") + tagMorador();
+          return (state.morador === "titular" ? "Titular da unidade " : "Morador 2 da unidade ") + (tagMorador() || "");
         }
         $$("[data-mor-login]").forEach(function(b){
           b.addEventListener("click", function(){
+            var tag = tagMorador();
+            if (!tag){ toast("Nenhuma unidade cadastrada ainda neste condomínio."); return; }
+            if (!state.moradores101.length){
+              state.moradores101 = moradoresPadrao(tag);
+              condo().moradores = state.moradores101;
+            } else {
+              state.moradores101.forEach(function(p){
+                if (p.conta === "titular") p.nome = "Titular da unidade " + tag;
+                if (p.conta === "morador2") p.nome = "Morador 2 da unidade " + tag;
+              });
+            }
             state.morador = b.getAttribute("data-mor-login");
             renderMorador();
             toast("Entrou como " + moradorNome() + ".");
@@ -1533,6 +1521,7 @@
             'Abrir caixa</button></div></div>';
         }
         function renderMorador(){
+          if (state.morador && !tagMorador()) state.morador = null;
           var logado = !!state.morador;
           $("#mor-login").classList.toggle("hidden", logado);
           $("#mor-app").classList.toggle("hidden", !logado);
@@ -1540,7 +1529,8 @@
           var titular = state.morador === "titular";
           $("#mor-who").textContent = "Você entrou como " + moradorNome() + (titular ? " · titular" : " · morador");
 
-          var minhas = state.encomendas.filter(function(e){ return e.bloco === condo().moradorBloco && e.unidade === condo().moradorUnidade && e.status === "aguardando"; });
+          var minhaUnidade = unidadeMorador();
+          var minhas = minhaUnidade ? state.encomendas.filter(function(e){ return e.bloco === minhaUnidade.bloco && e.unidade === minhaUnidade.numero && e.status === "aguardando"; }) : [];
           $("#mor-wait-badge").textContent = minhas.length === 0 ? "Caixa livre para você" : minhas.length + (minhas.length === 1 ? " na caixa" : " na caixa");
           $("#mor-wait-badge").className = "badge " + (minhas.length ? "badge-warn" : "badge-ok");
           $("#mor-enc-list").innerHTML = minhas.length ? minhas.map(encRowMorador).join("") :
@@ -1712,8 +1702,13 @@
           });
         });
         $("#adm-login-btn").addEventListener("click", function(){
-          state.administrador = true; setAdmTab("inicio"); renderAdministrador();
-          toast("Entrou como administrador do " + condo().nome + ".");
+          state.administrador = true;
+          /* Sem blocos cadastrados, o primeiro passo é o cadastro. */
+          setAdmTab(state.blocos.length ? "inicio" : "cadastro");
+          renderAdministrador();
+          toast(state.blocos.length
+            ? "Entrou como administrador do " + condo().nome + "."
+            : "Entrou como administrador do " + condo().nome + ". Cadastre o primeiro bloco para começar.");
         });
         $("#adm-logout").addEventListener("click", function(){
           state.administrador = false; renderAdministrador();
@@ -1839,12 +1834,22 @@
           }).join("");
         }
         function renderCadastro(){
+          var vazio = $("#adm-cadastro-vazio");
+          vazio.classList.toggle("hidden", state.unidades.length > 0);
+          if (!state.unidades.length){
+            $("#adm-cadastro-vazio-title").textContent = state.blocos.length
+              ? "Agora cadastre as unidades"
+              : "Comece pelo primeiro bloco";
+            $("#adm-cadastro-vazio-text").textContent = state.blocos.length
+              ? "O bloco já está cadastrado. Cadastre as unidades dele — elas já aparecem para o entregador escolher."
+              : "Nenhum bloco nem unidade cadastrado ainda. Cadastre um bloco e, em seguida, as unidades dele — elas já aparecem para o entregador escolher.";
+          }
           /* seletor de bloco do formulário de unidade, mantendo a escolha */
           var sel = $("#adm-unidade-bloco");
           var escolhido = sel.value;
           sel.innerHTML = state.blocos.length ? state.blocos.map(function(b){
             return '<option value="' + esc(b) + '">Bloco ' + esc(b) + '</option>';
-          }).join("") : '<option value="">Nenhum bloco cadastrado</option>';
+          }).join("") : '<option value="">Cadastre um bloco primeiro</option>';
           if (state.blocos.indexOf(escolhido) !== -1) sel.value = escolhido;
 
           $("#adm-blocos-list").innerHTML = state.blocos.length ? state.blocos.map(function(b){
@@ -1856,7 +1861,7 @@
               '<div class="info"><b>Bloco ' + esc(b) + '</b>' +
               '<div class="muted small">' + (qtd === 0 ? "nenhuma unidade ainda" : qtd + (qtd === 1 ? " unidade" : " unidades")) + '</div></div>' +
               acao + '</div>';
-          }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum bloco cadastrado.</div>';
+          }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum bloco cadastrado ainda.<br /><span class="small">Use o formulário acima para cadastrar o primeiro.</span></div>';
           $$("[data-del-bloco]").forEach(function(btn){
             btn.addEventListener("click", function(){
               var b = btn.getAttribute("data-del-bloco");
@@ -1893,7 +1898,7 @@
             }).join("") : '<p class="muted small" style="margin:8px 0 2px">Nenhuma unidade neste bloco ainda.</p>';
             return '<div class="group-head"><h4>Bloco ' + esc(b) + '</h4>' +
               '<span class="badge badge-neutral">' + doBloco.length + (doBloco.length === 1 ? " unidade" : " unidades") + '</span></div>' + linhas;
-          }).join("") : '<div class="empty">Cadastre um bloco para começar.</div>';
+          }).join("") : '<div class="empty">Nenhum bloco nem unidade ainda.<br /><span class="small">Cadastre um bloco e depois as unidades dele.</span></div>';
 
           $$("[data-toggle-unit]").forEach(function(btn){
             btn.addEventListener("click", function(){
@@ -2005,10 +2010,13 @@
 
           renderCadastro();
           renderPerifericos();
-          $("#adm-log").innerHTML = state.aberturas.slice(0, 6).map(logItem).join("");
+          $("#adm-log").innerHTML = state.aberturas.length
+            ? state.aberturas.slice(0, 6).map(logItem).join("")
+            : '<li class="muted">Nenhum registro ainda. Cadastros e aberturas aparecem aqui.</li>';
         }
 
         function renderAll(){
+          atualizarTextosCondo();
           renderCounts();
           renderCondoCards();
           renderEntOptions();
