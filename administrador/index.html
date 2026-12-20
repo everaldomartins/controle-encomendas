@@ -325,18 +325,6 @@
       .toast.show{opacity:1;transform:translate(-50%,0)}
       .hidden{display:none !important}
       footer{margin-top:30px;color:var(--muted);font-size:13px;text-align:center}
-      /* estado da conexão com o banco: quem cadastra precisa saber se
-         gravou de verdade ou se ficou só nesta sessão */
-      .api-status{
-        display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-        border:1px solid var(--line);border-radius:14px;background:var(--surface);
-        padding:11px 15px;margin-bottom:14px;font-size:13.5px;font-weight:600;
-      }
-      .api-status .dot{background:var(--amber)}
-      .api-status.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
-      .api-status.ok .dot{background:var(--ok)}
-      .api-status.off{background:var(--warn-soft);color:var(--warn);border-color:transparent}
-      .api-status.off .dot{background:var(--warn)}
       /* ids do banco são UUID: quebram em vez de estourar a linha */
       .meta,.condo-slug,.log li span{overflow-wrap:anywhere}
 
@@ -377,6 +365,10 @@
          caixa online: só a primeira execução. */
       body.sem-condominio .seg,
       body.sem-condominio .box-pill{display:none}
+      /* Sem a navegação, o conteúdo encostava no cabeçalho e o bloco
+         verde do topo parecia colado/desalinhado: mantém o mesmo
+         respiro dos outros estados sem navegação. */
+      body.sem-condominio .wrap{padding-top:22px}
       .fk-note{
         background:var(--surface2);border:1px dashed var(--line);border-radius:12px;
         padding:11px 14px;margin-bottom:14px;font-size:13px;
@@ -512,11 +504,6 @@
             <div class="hero-stat"><b id="hero-aguardando-total">0</b><span>encomendas aguardando retirada</span></div>
             <div class="hero-stat"><b id="hero-caixas">0</b><span id="hero-caixas-label">caixas online</span></div>
           </div>
-        </div>
-
-        <div class="api-status" id="api-status" role="status">
-          <span class="dot" aria-hidden="true"></span>
-          <span id="api-status-text">Conectando ao banco de dados…</span>
         </div>
 
         <!-- Primeira execução: nenhum condomínio cadastrado ainda, então
@@ -1428,7 +1415,8 @@
            (editar dados, excluir, ativar/desativar, retirada,
            convites) valem só na sessão e o aviso diz isso — nada
            finge que gravou. Sem API (prévia fora do Worker), tudo
-           fica só nesta sessão, com o estado visível na tela inicial. */
+           fica só nesta sessão. Nenhuma informação de conexão é
+           mostrada na tela. */
         var API = { online: false, carregando: true, caixaPorCondo: {}, detalheCarregado: {} };
         function apiFetch(caminho, opcoes){
           opcoes = opcoes || {};
@@ -1447,7 +1435,7 @@
               var dados = null;
               try { dados = txt ? JSON.parse(txt) : null; } catch (e) {}
               if (!r.ok) throw new Error((dados && dados.erro) || ("HTTP " + r.status));
-              if (dados === null) throw new Error("resposta vazia da API");
+              if (dados === null) throw new Error("resposta vazia");
               return dados;
             });
           }, function(e){
@@ -1456,30 +1444,14 @@
           });
         }
         function apiPost(caminho, body){ return apiFetch(caminho, { method: "POST", body: body }); }
-        function atualizarStatusApi(){
-          var el = $("#api-status"), txt = $("#api-status-text");
-          if (!el || !txt) return;
-          if (API.carregando){
-            el.className = "api-status";
-            txt.textContent = "Conectando ao banco de dados…";
-          } else if (API.online){
-            el.className = "api-status ok";
-            txt.textContent = condominios.length
-              ? "Conectado ao banco de dados — condomínio, administrador, blocos e unidades ficam gravados."
-              : "Conectado ao banco de dados, ainda vazio — cadastre o condomínio e o administrador para começar.";
-          } else {
-            el.className = "api-status off";
-            txt.textContent = "Sem conexão com o banco de dados — cadastros ficam só nesta sessão.";
-          }
-        }
         /* Aviso de ação que ainda não tem rota na API: vale na sessão,
            sem fingir gravação. Fora da API, é só o aviso normal. */
         function toastSessao(msg){
-          toast(API.online ? msg + " Só nesta sessão — ainda não grava no banco." : msg);
+          toast(API.online ? msg + " Só nesta sessão — ainda não fica salvo." : msg);
         }
         function aguardandoConexao(){
           if (!API.carregando) return false;
-          toast("Conectando ao banco de dados — aguarde um instante e tente de novo.");
+          toast("Aguarde um instante e tente de novo.");
           return true;
         }
         function setBusy(btn, busy, texto){
@@ -1494,7 +1466,7 @@
           }
         }
         function erroAoGravar(e){
-          toast("Não foi possível gravar no banco: " + (e && e.message ? e.message : e) + ". Confira e tente de novo.");
+          toast("Não foi possível salvar: " + (e && e.message ? e.message : e) + ". Confira e tente de novo.");
         }
         /* D1 devolve datetime('now') em UTC ("2026-12-20 23:40:00"). */
         function formatarQuando(valor){
@@ -1598,13 +1570,12 @@
           API.detalheCarregado[c.id] = true; /* evita busca duplicada */
           return buscarDetalhe(c.id).then(function(p){
             popularDetalhe(c, p);
-            atualizarStatusApi();
             renderAll();
           });
         }
         function carregarDaApi(){
           apiFetch("/api/condominios").then(function(linhas){
-            if (!Array.isArray(linhas)) throw new Error("resposta inesperada da API");
+            if (!Array.isArray(linhas)) throw new Error("resposta inesperada");
             API.online = true;
             var slugLink = document.documentElement.getAttribute("data-condo");
             var perfilDireto = document.documentElement.getAttribute("data-perfil-direct");
@@ -1657,7 +1628,6 @@
             API.online = false;
           }).then(function(){
             API.carregando = false;
-            atualizarStatusApi();
             renderAll();
           });
         }
@@ -1964,10 +1934,9 @@
             ativarCondo(novo.slug);
             registrarAbertura("<b>" + esc(usuario.nome) + "</b> cadastrou o condomínio <b>" +
               esc(novo.nome) + "</b> e entrou como administrador");
-            atualizarStatusApi();
             go("administrador");
             entrarComoAdministrador(usuario,
-              novo.nome + (API.online ? " cadastrado e gravado no banco, com caixa criada, " : " cadastrado, ") +
+              novo.nome + (API.online ? " cadastrado, com caixa criada, " : " cadastrado, ") +
               "com " + usuario.nome + " como administrador. Cadastre o primeiro bloco para começar.");
           }
           if (!API.online){
@@ -2028,10 +1997,9 @@
             ativarCondo(novo.slug);
             registrarAbertura("<b>Plataforma</b> cadastrou o condomínio <b>" + esc(nome) + "</b>" +
               (admin ? " com o administrador <b>" + esc(admin.nome) + "</b> vinculado" : ""));
-            atualizarStatusApi();
             renderAll();
             toast(admin
-              ? nome + (API.online ? " cadastrado e gravado no banco, com caixa criada, " : " cadastrado, ") +
+              ? nome + (API.online ? " cadastrado, com caixa criada, " : " cadastrado, ") +
                 "com " + admin.nome + " como administrador."
               : nome + " cadastrado, sem administrador. A primeira execução dele pede o cadastro do administrador.");
             $("#home-perfis").scrollIntoView({ block:"start", behavior:"smooth" });
@@ -2045,7 +2013,7 @@
           /* Na API o condomínio nasce junto do administrador e da
              caixa: sem administrador selecionado, não há gravação. */
           if (!adminVinculado){
-            toast("Selecione um administrador já cadastrado: no banco, o condomínio nasce com administrador e caixa.");
+            toast("Selecione um administrador já cadastrado: o condomínio nasce com administrador e caixa.");
             $("#novo-condo-admin").focus();
             return;
           }
@@ -2372,7 +2340,7 @@
             $("#ent-done-code").textContent = enc.codigo + " · " + enc.destino + " · " + agora();
             renderAll();
             toast(API.online
-              ? "Depósito gravado no banco para " + enc.destino + "."
+              ? "Depósito registrado para " + enc.destino + "."
               : "Depósito registrado para " + enc.destino + ".");
           }
           if (!API.online){ registrar(novoId("encomenda")); return; }
@@ -2380,7 +2348,7 @@
           if (!caixaId){
             /* A API exige o caixa_id e ainda não lista as caixas:
                sem ele, não finge depósito gravado. */
-            toast("Não foi possível registrar no banco: a caixa deste condomínio não foi identificada. Avise o administrador.");
+            toast("Não foi possível registrar: a caixa deste condomínio não foi identificada. Avise o administrador.");
             return;
           }
           setBusy(btn, true, "Registrando…");
@@ -2709,7 +2677,7 @@
             ev.target.reset();
             entrarComoAdministrador(existente,
               existente.nome + " vinculado ao " + condo().nome + "." +
-              (API.online ? " Só nesta sessão — ainda não grava no banco." : "") +
+              (API.online ? " Só nesta sessão — ainda não fica salvo." : "") +
               (blocosDe().length ? "" : " Cadastre o primeiro bloco para começar."));
             return;
           }
@@ -2726,7 +2694,7 @@
           entrarComoAdministrador(r.usuario,
             (r.novoUsuario ? "Administrador cadastrado: " : "Administrador vinculado: ") +
             r.usuario.nome + " · " + condo().nome + "." +
-            (API.online ? " Só nesta sessão — ainda não grava no banco." : "") +
+            (API.online ? " Só nesta sessão — ainda não fica salvo." : "") +
             (blocosDe().length ? "" : " Cadastre o primeiro bloco para começar."));
         });
         $("#adm-logout").addEventListener("click", function(){
@@ -2759,7 +2727,7 @@
             renderAll();
             $("#adm-unidade-bloco").value = String(bloco.id);
             toast(API.online
-              ? "Bloco " + nome + " gravado no banco. Agora cadastre as unidades dele."
+              ? "Bloco " + nome + " cadastrado. Agora cadastre as unidades dele."
               : "Bloco " + nome + " cadastrado. Agora cadastre as unidades dele.");
             $("#adm-unidade-input").focus();
           }
@@ -2814,9 +2782,9 @@
             if (adicionadas.length && !repetidas.length && !invalidas.length){
               toast(adicionadas.length === 1
                 ? "Unidade " + adicionadas[0] + (API.online
-                    ? " gravada no banco e ativa para o entregador."
+                    ? " cadastrada e ativa para o entregador."
                     : " cadastrada e ativa para o entregador.")
-                : adicionadas.length + " unidades " + (API.online ? "gravadas no banco " : "cadastradas ") +
+                : adicionadas.length + " unidades " + "cadastradas " +
                   "no bloco " + bloco.nome + ".");
             } else if (adicionadas.length){
               toast(adicionadas.length + " cadastrada(s); ignoradas: " + repetidas.concat(invalidas).join(", ") + ".");
@@ -3135,7 +3103,6 @@
         }
         /* Busca o que já está gravado no banco (D1) e redesenha com
            os condomínios reais; sem API, segue só nesta sessão. */
-        atualizarStatusApi();
         carregarDaApi();
       })();
     </script>
