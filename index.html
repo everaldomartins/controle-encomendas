@@ -1680,7 +1680,7 @@
             API.online = true;
             var slugLink = document.documentElement.getAttribute("data-condo");
             var perfilDireto = document.documentElement.getAttribute("data-perfil-direct");
-            var alvoRow = linhas.filter(function(r){ return r.slug === slugLink; })[0] ||
+            var alvoRow = linhas.filter(function(r){ return r.slug === slugLink || String(r.id).toLowerCase() === slugLink; })[0] ||
               linhas[0] || null;
             var comDetalhe = perfilDireto
               ? (alvoRow ? [alvoRow] : [])
@@ -1705,8 +1705,8 @@
                 /* Sem coluna de validação na API, quem já está na
                    base conta como aprovado; se a coluna existir um
                    dia, o status dela é respeitado. */
-                validacao: (row.validacao === "pendente" || row.validacao === "aguardando") ? "pendente"
-                  : (row.validacao === "recusado" || row.validacao === "rejeitado") ? "recusado"
+                validacao: ((row.status || row.validacao) === "aguardando_validacao" || (row.status || row.validacao) === "pendente" || (row.status || row.validacao) === "aguardando") ? "pendente"
+                  : ((row.status || row.validacao) === "recusado" || (row.status || row.validacao) === "rejeitado") ? "recusado"
                   : "aprovado",
                 solicitado_em: row.criado_em ? formatarQuando(row.criado_em) : null,
                 validado_em: null, solicitante: null,
@@ -1807,7 +1807,7 @@
           if (!condo()){ toast("Nenhum condomínio cadastrado ainda."); return; }
           if (!condoLiberado()){ toast("Condomínio aguardando validação do administrador do aplicativo."); return; }
           document.documentElement.classList.add("perfil-direct", "perfil-entregador");
-          try{ window.history.pushState(null, "", "?condo=" + condo().slug + "&qr=caixa"); }catch(e){}
+          try{ window.history.pushState(null, "", "?condo=" + condo().id + "&qr=caixa"); }catch(e){}
           travarPerfil("entregador");
           go("entregador", { semEndereco: true });
         });
@@ -2337,7 +2337,7 @@
         function linksCondo(){
           var slug = condo().slug;
           return [
-            { titulo:"Entregador — placa QR da caixa", detalhe:"Sem login. Abre só a entrega neste condomínio.", caminho:"?condo=" + slug + "&qr=caixa" },
+            { titulo:"Entregador — placa QR da caixa", detalhe:"Sem login. Abre só a entrega neste condomínio.", caminho:"?condo=" + condo().id + "&qr=caixa" },
             { titulo:"Morador", detalhe:"Entra com o Google e cai direto na unidade dele.", caminho:"?condo=" + slug + "&perfil=morador" },
             { titulo:"Administrador", detalhe:"Painel só deste condomínio.", caminho:"?condo=" + slug + "&perfil=administrador" }
           ];
