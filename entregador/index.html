@@ -798,11 +798,11 @@
             <div id="mor-login-options">
             <button class="g-btn" data-mor-login="titular">
               <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-              <span><b id="mor-login-titular">Titular da unidade</b><span>pode convidar e remover moradores</span></span>
+              <span><b id="mor-login-titular">Titular da unidade</b><span>único titular · pode incluir e remover membros</span></span>
             </button>
             <button class="g-btn" data-mor-login="morador2">
               <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
-              <span><b id="mor-login-morador2">Morador 2 da unidade</b><span>recebe avisos e pode abrir a caixa</span></span>
+              <span><b id="mor-login-morador2">Membro da unidade</b><span>membro · recebe avisos e pode abrir a caixa</span></span>
             </button>
             </div>
           </div>
@@ -830,19 +830,19 @@
             <div class="grid grid-2">
               <div class="card">
                 <div class="section-head">
-                  <h3>Moradores da unidade</h3>
+                  <h3>Membros da unidade</h3>
                   <span class="badge badge-neutral" id="mor-people-count"></span>
                 </div>
-                <p class="muted small" style="margin:0 0 6px">Todos recebem o aviso com foto e podem abrir a caixa. Ninguém compartilha senha.</p>
+                <p class="muted small" style="margin:0 0 6px">Cada unidade tem um único titular. Titular e membros recebem o aviso com foto e podem abrir a caixa. Ninguém compartilha senha.</p>
                 <div id="mor-people"></div>
                 <div id="mor-invite-zone">
                   <form class="invite-form" id="mor-invite-form">
-                    <input type="text" id="mor-invite-input" placeholder="Nome ou e-mail de quem vai entrar" aria-label="Nome ou e-mail do convidado" autocomplete="off" />
-                    <button class="btn btn-brand" type="submit">Convidar</button>
+                    <input type="text" id="mor-invite-input" placeholder="Nome ou e-mail do novo membro" aria-label="Nome ou e-mail do novo membro" autocomplete="off" />
+                    <button class="btn btn-brand" type="submit">Incluir membro</button>
                   </form>
-                  <p class="muted small" style="margin:9px 0 0">A pessoa entra e cai direto nesta unidade. Revogar corta só aquela pessoa.</p>
+                  <p class="muted small" style="margin:9px 0 0">Quem você incluir entra como membro, nunca como titular — o titular é um só. Remover corta só aquela pessoa.</p>
                 </div>
-                <p class="muted small hidden" id="mor-invite-note" style="margin:12px 0 0">Só o titular convida e remove moradores. Você recebe os avisos e pode abrir a caixa normalmente.</p>
+                <p class="muted small hidden" id="mor-invite-note" style="margin:12px 0 0">Só o titular pode incluir ou remover membros. Você recebe os avisos e pode abrir a caixa normalmente.</p>
               </div>
 
               <div class="card">
@@ -1225,6 +1225,10 @@
                               bloco_id -> blocos.id, numero, status)
              moradores     (id, condominio_id -> condominios.id,
                               unidade_id -> unidades.id, papel, status)
+                              -- papel: titular | membro; um único
+                              -- titular por unidade, os demais são
+                              -- membros, e só o titular inclui ou
+                              -- remove membros.
              caixas        (id, condominio_id -> condominios.id, local)
              encomendas    (id, condominio_id -> condominios.id,
                               unidade_id -> unidades.id,
@@ -1370,6 +1374,23 @@
         function moradoresDaUnidade(u){
           if (!u) return [];
           return moradoresDe().filter(function(m){ return m.unidade_id === u.id; });
+        }
+        /* Um único titular por unidade; os demais são membros, e só o
+           titular inclui ou remove membros. Se algum cadastro trouxer
+           mais de um titular, o primeiro fica e os outros viram
+           membros — nunca dois titulares na mesma unidade. */
+        function garantirTitularUnico(u){
+          var pessoas = moradoresDaUnidade(u);
+          var titularVisto = false;
+          pessoas.forEach(function(p){
+            if (p.papel === "titular"){
+              if (titularVisto) p.papel = "membro";
+              titularVisto = true;
+            } else {
+              p.papel = "membro";
+            }
+          });
+          return pessoas;
         }
         /* Validação do novo condomínio pelo administrador do
            aplicativo: nasce "pendente" e nenhuma área abre até ele
@@ -1851,7 +1872,7 @@
             $("#mor-login-condo").textContent = "Nenhum condomínio cadastrado";
             $("#mor-login-unit").textContent = "a cadastrar";
             $("#mor-login-titular").textContent = "Titular da unidade";
-            $("#mor-login-morador2").textContent = "Morador 2 da unidade";
+            $("#mor-login-morador2").textContent = "Membro da unidade";
             $("#mor-unit-title").textContent = "Unidade a cadastrar";
             $("#mor-login-options").classList.add("hidden");
             $("#mor-login-empty").classList.remove("hidden");
@@ -1906,7 +1927,7 @@
           $("#mor-login-condo").textContent = c.nome;
           $("#mor-login-unit").textContent = tag || "a cadastrar";
           $("#mor-login-titular").textContent = tag ? "Titular da unidade " + tag : "Titular da unidade";
-          $("#mor-login-morador2").textContent = tag ? "Morador 2 da unidade " + tag : "Morador 2 da unidade";
+          $("#mor-login-morador2").textContent = tag ? "Membro da unidade " + tag : "Membro da unidade";
           $("#mor-unit-title").textContent = tag ? "Unidade " + tag : "Unidade a cadastrar";
           $("#mor-login-options").classList.toggle("hidden", !tag);
           $("#mor-login-empty").classList.toggle("hidden", !!tag);
@@ -2633,7 +2654,7 @@
 
         /* ---------- morador ---------- */
         function moradorNome(){
-          return (state.morador === "titular" ? "Titular da unidade " : "Morador 2 da unidade ") + (tagMorador() || "");
+          return (state.morador === "titular" ? "Titular da unidade " : "Membro da unidade ") + (tagMorador() || "");
         }
         $$("[data-mor-login]").forEach(function(b){
           b.addEventListener("click", function(){
@@ -2648,15 +2669,24 @@
                 { id: novoId("morador"), condominio_id: condo().id, unidade_id: unidade.id,
                   usuario_id: null, nome: "Titular da unidade " + tag, papel: "titular", status: "ativo", conta: "titular" },
                 { id: novoId("morador"), condominio_id: condo().id, unidade_id: unidade.id,
-                  usuario_id: null, nome: "Morador 2 da unidade " + tag, papel: "morador", status: "ativo", conta: "morador2" }
+                  usuario_id: null, nome: "Membro da unidade " + tag, papel: "membro", status: "ativo", conta: "morador2" }
               );
             } else {
               existentes.forEach(function(p){
                 if (p.conta === "titular") p.nome = "Titular da unidade " + tag;
-                if (p.conta === "morador2") p.nome = "Morador 2 da unidade " + tag;
+                if (p.conta === "morador2") p.nome = "Membro da unidade " + tag;
               });
             }
-            state.morador = b.getAttribute("data-mor-login");
+            garantirTitularUnico(unidade);
+            var conta = b.getAttribute("data-mor-login");
+            var pessoa = moradoresDaUnidade(unidade).filter(function(p){ return p.conta === conta; })[0];
+            /* Membro removido pelo titular não volta sozinho: só entra
+               de novo se o titular incluí-lo outra vez. */
+            if (!pessoa || pessoa.status !== "ativo"){
+              toast("Você não é membro desta unidade. Só o titular pode incluir membros.");
+              return;
+            }
+            state.morador = conta;
             renderMorador();
             toast("Entrou como " + moradorNome() + ".");
           });
@@ -2688,7 +2718,7 @@
           $("#mor-app").classList.toggle("hidden", !logado);
           if (!logado) return;
           var titular = state.morador === "titular";
-          $("#mor-who").textContent = "Você entrou como " + moradorNome() + (titular ? " · titular" : " · morador");
+          $("#mor-who").textContent = "Você entrou como " + moradorNome() + (titular ? " · titular" : " · membro");
 
           var minhaUnidade = unidadeMorador();
           var minhas = minhaUnidade ? encomendasDe().filter(function(e){ return e.unidade_id === minhaUnidade.id && e.status === "aguardando"; }) : [];
@@ -2700,41 +2730,61 @@
             b.addEventListener("click", function(){ abrirModal(b.getAttribute("data-open")); });
           });
 
-          var pessoas = moradoresDaUnidade(minhaUnidade);
-          var ativos = pessoas.filter(function(p){ return p.status === "ativo"; }).length;
-          $("#mor-people-count").textContent = ativos + " ativos";
+          /* Titular primeiro, depois os membros. Só o titular vê o
+             botão de remover, e ele nunca aparece para o próprio
+             titular: titular é um só e não é removível pelos membros. */
+          var pessoas = garantirTitularUnico(minhaUnidade).slice().sort(function(a, b){
+            return (a.papel === "titular" ? 0 : 1) - (b.papel === "titular" ? 0 : 1);
+          });
+          var qtdMembros = pessoas.filter(function(p){ return p.papel !== "titular"; }).length;
+          $("#mor-people-count").textContent =
+            (pessoas.some(function(p){ return p.papel === "titular"; }) ? "1 titular" : "sem titular") +
+            " · " + qtdMembros + (qtdMembros === 1 ? " membro" : " membros");
           $("#mor-people").innerHTML = pessoas.map(function(p, i){
             var badge = p.papel === "titular" ? '<span class="badge badge-ok">Titular</span>'
-              : p.status === "ativo" ? '<span class="badge badge-neutral">Morador</span>'
+              : p.status === "ativo" ? '<span class="badge badge-neutral">Membro</span>'
               : p.status === "convidado" ? '<span class="badge badge-warn">Convite pendente</span>'
-              : '<span class="badge badge-danger">Acesso revogado</span>';
+              : '<span class="badge badge-danger">Removido</span>';
             var voce = p.conta === state.morador ? ' <span class="badge badge-neutral">Você</span>' : "";
-            var acao = "";
-            if (titular && p.papel !== "titular" && p.status !== "revogado"){
-              acao = '<button class="btn btn-sm btn-danger" data-revoke="' + p.id + '">Revogar</button>';
-            } else if (titular && p.status === "revogado"){
-              acao = '<button class="btn btn-sm" data-restore="' + p.id + '">Reativar</button>';
-            }
+            var acao = (titular && p.papel !== "titular")
+              ? '<button class="btn btn-sm btn-danger" data-remove-member="' + p.id + '">Remover</button>' : "";
+            var meta = p.papel === "titular" ? "Único titular — pode incluir e remover membros"
+              : p.status === "convidado" ? "Incluído pelo titular — ainda não entrou"
+              : p.status === "revogado" ? "Não recebe avisos nem abre a caixa"
+              : "Recebe avisos e pode abrir a caixa";
             var inicial = p.papel === "titular" ? "T" : "M";
             var cls = p.papel === "titular" ? "avatar" : (i % 2 ? "avatar alt" : "avatar alt2");
             return '<div class="person"><span class="' + cls + '" aria-hidden="true">' + inicial + '</span>' +
               '<div class="info"><b>' + esc(p.nome) + badge + voce + '</b>' +
-              '<div class="meta">' + (p.status === "convidado" ? "Convite enviado — ainda não entrou" : p.status === "revogado" ? "Não recebe avisos nem abre a caixa" : "Recebe avisos e pode abrir a caixa") + '</div></div>' + acao + '</div>';
+              '<div class="meta">' + meta + '</div></div>' + acao + '</div>';
           }).join("");
-          $$("[data-revoke]").forEach(function(b){
+          $$("[data-remove-member]").forEach(function(b){
             b.addEventListener("click", function(){
-              var p = tabelas.moradores.filter(function(x){ return x.id === b.getAttribute("data-revoke"); })[0];
+              /* Remover membro é só do titular, mesmo que o botão
+                 apareça para outra pessoa. */
+              if (state.morador !== "titular"){
+                toast("Só o titular pode remover membros da unidade."); return;
+              }
+              var p = tabelas.moradores.filter(function(x){ return x.id === b.getAttribute("data-remove-member"); })[0];
               if (!p) return;
-              p.status = "revogado";
-              registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> revogou o acesso de " + esc(p.nome), minhaUnidade);
-              renderAll(); toastSessao("Acesso revogado: " + p.nome + ".");
-            });
-          });
-          $$("[data-restore]").forEach(function(b){
-            b.addEventListener("click", function(){
-              var p = tabelas.moradores.filter(function(x){ return x.id === b.getAttribute("data-restore"); })[0];
-              if (!p) return;
-              p.status = "ativo"; renderAll(); toastSessao("Acesso reativado: " + p.nome + ".");
+              if (p.papel === "titular"){
+                toast("O titular é único e não pode ser removido."); return;
+              }
+              /* Segundo toque confirma, para não remover sem querer. */
+              if (b.getAttribute("data-confirm") !== "1"){
+                b.setAttribute("data-confirm", "1");
+                b.textContent = "Confirmar remoção?";
+                setTimeout(function(){
+                  if (document.body.contains(b)){
+                    b.removeAttribute("data-confirm"); b.textContent = "Remover";
+                  }
+                }, 3500);
+                return;
+              }
+              tabelas.moradores = tabelas.moradores.filter(function(x){ return x.id !== p.id; });
+              registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> removeu o membro " + esc(p.nome), minhaUnidade);
+              renderAll();
+              toastSessao("Membro removido: " + p.nome + ". Só o titular pode incluí-lo novamente.");
             });
           });
           $("#mor-invite-zone").classList.toggle("hidden", !titular);
@@ -2745,18 +2795,28 @@
         }
         $("#mor-invite-form").addEventListener("submit", function(ev){
           ev.preventDefault();
+          /* Incluir membro é só do titular, mesmo que o formulário
+             apareça para outra pessoa. */
+          if (state.morador !== "titular"){
+            toast("Só o titular pode incluir membros na unidade."); return;
+          }
           var v = $("#mor-invite-input").value.trim();
-          if (!v){ toast("Escreva o nome ou e-mail de quem vai entrar."); return; }
+          if (!v){ toast("Escreva o nome ou e-mail do novo membro."); return; }
           var unidade = unidadeMorador();
           if (!unidade){ toast("Nenhuma unidade cadastrada ainda neste condomínio."); return; }
+          var jaEsta = garantirTitularUnico(unidade).some(function(p){
+            return p.nome.toLowerCase() === v.toLowerCase();
+          });
+          if (jaEsta){ toast("Essa pessoa já é titular ou membro desta unidade."); return; }
+          /* Quem entra, entra como membro: o titular continua um só. */
           tabelas.moradores.push({
             id: novoId("morador"), condominio_id: condo().id, unidade_id: unidade.id,
-            usuario_id: null, nome: v, papel: "morador", status: "convidado", conta: null
+            usuario_id: null, nome: v, papel: "membro", status: "convidado", conta: null
           });
-          registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> convidou " + esc(v) + " para a unidade", unidade);
+          registrarAbertura("<b>Titular da unidade " + tagMorador() + "</b> incluiu " + esc(v) + " como membro da unidade", unidade);
           $("#mor-invite-input").value = "";
           renderAll();
-          toastSessao("Convite criado para " + v + ".");
+          toastSessao("Membro incluído: " + v + ". Convite pendente.");
         });
         function logItem(a){
           return '<li><span class="bullet" aria-hidden="true"></span><span>' + a.texto + '</span><span class="when">' + a.quando + '</span></li>';
@@ -3184,11 +3244,12 @@
               .sort(function(x, y){ return x.numero.localeCompare(y.numero, "pt-BR", { numeric:true }); });
             var linhas = doBloco.length ? doBloco.map(function(u){
               var tag = tagUnidade(u);
-              var pessoas = moradoresDaUnidade(u);
-              var ativos = pessoas.filter(function(p){ return p.status === "ativo"; }).length;
-              var moradores = !pessoas.length ? "sem moradores ainda"
-                : ativos + " ativos" +
-                  (pessoas.some(function(p){ return p.status === "convidado"; }) ? " + convite pendente" : "");
+              var pessoas = garantirTitularUnico(u);
+              var qtdMembros = pessoas.filter(function(p){ return p.papel !== "titular"; }).length;
+              var moradores = !pessoas.length
+                ? (u.titular === "Titular aprovado" ? "titular aprovado · sem membros ainda" : "sem titular nem membros ainda")
+                : "1 titular · " + qtdMembros + (qtdMembros === 1 ? " membro" : " membros") +
+                  (pessoas.some(function(p){ return p.status === "convidado"; }) ? " · convite pendente" : "");
               var badge = u.status === "ativa" ? '<span class="badge badge-ok">Ativa</span>'
                 : u.status === "pendente" ? '<span class="badge badge-warn">Pendente</span>'
                 : '<span class="badge badge-neutral">Desativada</span>';
@@ -3197,7 +3258,7 @@
                   (u.status === "ativa" ? "Desativar" : "Ativar") + '</button>';
               return '<div class="unit-row"><span class="unit-tag">' + esc(tag) + '</span>' +
                 '<div class="info"><b>Unidade ' + esc(tag) + '</b> ' + badge +
-                '<div class="muted small">' + moradores + ' · ' + esc(u.titular) +
+                '<div class="muted small">' + moradores +
                 '</div></div>' +
                 '<div class="unit-actions">' + toggle +
                 '<button class="btn btn-sm btn-danger" data-del-unit="' + u.id + '">Excluir</button></div></div>';
