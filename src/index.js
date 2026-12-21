@@ -48,6 +48,14 @@ async function api(request, env, path) {
     return json(results);
   }
 
+  const v = path.match(/^\/api\/condominios\/([^/]+)\/validacao$/);
+  if (v && request.method === "POST") {
+    const status = body.validacao === "aprovado" ? "aprovado" : "recusado";
+    await db.prepare("UPDATE condominios SET status=?, validado_em=datetime('now') WHERE id=?")
+      .bind(status, v[1]).run();
+    return json({ condominio_id: v[1], status });
+  }
+
   const m = path.match(/^\/api\/condominios\/([^/]+)\/(blocos|unidades|encomendas|administradores)$/);
   if (m) {
     const [, condId, recurso] = m;

@@ -8,6 +8,9 @@ CREATE TABLE condominios (
   endereco TEXT,
   cidade TEXT, uf TEXT, cep TEXT,
   plano TEXT NOT NULL DEFAULT 'piloto',
+  status TEXT NOT NULL DEFAULT 'aguardando_validacao', -- aguardando_validacao | aprovado | recusado | suspenso
+  validado_por TEXT REFERENCES usuarios(id),
+  validado_em TEXT,
   ativo INTEGER NOT NULL DEFAULT 1,
   criado_em TEXT NOT NULL DEFAULT (datetime('now'))
 );

@@ -427,6 +427,19 @@
       .qr-entry p{margin:3px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
       .ent-exit{margin-top:22px;text-align:center}
       .ent-exit p{margin:2px auto 0;max-width:52ch}
+
+      /* ---------- validação pelo administrador do aplicativo ---------- */
+      .admin-app-card{border:1.5px solid var(--brand);margin-bottom:14px}
+      .admin-app-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .admin-app-head h3{margin:0}
+      .admin-app-head .spacer{flex:1}
+      .admin-app-card .lede{margin-bottom:0}
+      .queue-item{padding:14px 0;border-bottom:1px solid var(--line)}
+      .queue-item:last-child{border-bottom:0;padding-bottom:2px}
+      .queue-item .queue-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+      .queue-item .queue-actions .btn{flex:1;min-width:150px}
+      .pendente-card{border:1.5px solid var(--amber);margin-bottom:14px}
+      .pendente-card p{margin:4px 0 0;color:var(--muted);max-width:62ch}
     </style>
   </head>
   <body>
@@ -551,10 +564,35 @@
                 <input type="tel" id="primeiro-admin-telefone" placeholder="(11) 90000-0000" autocomplete="tel" />
               </div>
             </div>
-            <button class="btn btn-primary" type="submit">Cadastrar condomínio e administrador</button>
+            <button class="btn btn-primary" type="submit">Cadastrar e enviar para validação</button>
           </form>
           <div id="setup-sem-admin" class="hidden">
             <button class="btn btn-primary" data-go="administrador">Cadastrar administrador</button>
+          </div>
+        </div>
+
+        <!-- Administrador do aplicativo (conta principal da plataforma):
+             valida cada novo condomínio antes de ele ser liberado.
+             É um papel separado do administrador de cada condomínio. -->
+        <div class="card admin-app-card" id="admin-app-card">
+          <div class="admin-app-head">
+            <h3>Administrador do aplicativo</h3>
+            <span class="badge badge-warn hidden" id="admin-app-pending-badge"></span>
+            <div class="spacer"></div>
+            <button class="btn btn-sm hidden" id="admin-app-logout">Sair</button>
+          </div>
+          <p class="lede" style="margin-top:6px">Todo condomínio novo entra aguardando validação. Só depois de validado aqui ele é liberado para entregador, moradores e administrador do condomínio.</p>
+          <div id="admin-app-login">
+            <button class="g-btn" id="admin-app-login-btn">
+              <svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C41 35.4 44 30.2 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              <span><b>Entrar como administrador do aplicativo</b><span>conta principal da plataforma</span></span>
+            </button>
+          </div>
+          <div id="admin-app-panel" class="hidden">
+            <div class="group-head"><h4>Aguardando validação</h4><span class="badge badge-neutral" id="admin-app-queue-count"></span></div>
+            <div id="admin-app-queue"></div>
+            <div class="group-head"><h4>Já validados</h4></div>
+            <div id="admin-app-validados"></div>
           </div>
         </div>
 
@@ -567,7 +605,7 @@
 
         <div class="card" id="novo-condo-card">
           <h3>Novo condomínio</h3>
-          <p class="muted small" style="margin:4px 0 14px">Cadastre o cliente e ele já nasce com id próprio, links próprios e o QR da caixa dele. Vincule um administrador já cadastrado ou deixe para cadastrar na primeira execução dele.</p>
+          <p class="muted small" style="margin:4px 0 14px">O cliente nasce com id próprio, links próprios e o QR da caixa dele, mas só é liberado depois da validação do administrador do aplicativo. Vincule um administrador já cadastrado ou deixe para cadastrar na primeira execução dele.</p>
           <form id="novo-condo-form">
             <div class="form-grid">
               <div class="field">
@@ -597,7 +635,7 @@
                 <div class="hint">Um administrador já cadastrado pode administrar vários condomínios.</div>
               </div>
             </div>
-            <button class="btn btn-primary" type="submit">Cadastrar condomínio</button>
+            <button class="btn btn-primary" type="submit">Cadastrar e enviar para validação</button>
           </form>
         </div>
 
@@ -605,6 +643,13 @@
           <h3>Áreas de <span id="home-active-nome">—</span></h3>
           <span class="badge badge-warn" id="home-active-status">Implantação</span>
           <span class="badge badge-neutral" id="home-active-plano">Plano Plus</span>
+        </div>
+
+        <!-- Condomínio ainda não validado: nenhuma área abre. -->
+        <div class="card pendente-card hidden" id="home-validacao">
+          <span class="badge badge-warn" id="home-validacao-badge">Aguardando validação</span>
+          <h3 style="margin-top:8px" id="home-validacao-title">Condomínio aguardando validação</h3>
+          <p id="home-validacao-text">O administrador do aplicativo precisa validar este condomínio antes da liberação. Até lá, entregador, moradores e administrador do condomínio não têm acesso.</p>
         </div>
 
         <div class="qr-entry" id="qr-entry">
@@ -644,6 +689,12 @@
       <section class="view" id="view-entregador" aria-label="Área do entregador">
         <h2>Olá entregador, vou te guiar na entrega de seu cliente</h2>
         <p class="lede">Toque na unidade, fotografe a encomenda e confirme o depósito — poucos toques, sem botão de continuar.</p>
+
+        <div class="card pendente-card hidden" id="ent-pendente">
+          <span class="badge badge-warn" data-pendente-badge>Aguardando validação</span>
+          <h3 style="margin-top:8px">Caixa ainda não liberada</h3>
+          <p>O <span data-pendente-nome>condomínio</span> ainda aguarda a validação do administrador do aplicativo. A entrega só fica disponível depois da liberação.</p>
+        </div>
 
         <div class="steps" id="ent-steps" aria-hidden="true">
           <span class="step on" data-step="1"><span class="n">1</span>Unidade</span>
@@ -730,6 +781,11 @@
 
       <!-- ================= MORADOR ================= -->
       <section class="view" id="view-morador" aria-label="Área do morador">
+        <div class="card pendente-card hidden" id="mor-pendente">
+          <span class="badge badge-warn" data-pendente-badge>Aguardando validação</span>
+          <h3 style="margin-top:8px">Condomínio ainda não liberado</h3>
+          <p>O <span data-pendente-nome>condomínio</span> ainda aguarda a validação do administrador do aplicativo. O acesso do morador abre depois da liberação.</p>
+        </div>
         <div id="mor-login">
           <h2>Área do morador</h2>
           <p class="lede">Entre para ver as encomendas da sua unidade.</p>
@@ -802,6 +858,11 @@
 
       <!-- ================= ADMINISTRADOR ================= -->
       <section class="view" id="view-administrador" aria-label="Área do administrador">
+        <div class="card pendente-card hidden" id="adm-pendente">
+          <span class="badge badge-warn" data-pendente-badge>Aguardando validação</span>
+          <h3 style="margin-top:8px">Condomínio aguardando validação</h3>
+          <p>O <span data-pendente-nome>condomínio</span> foi cadastrado e aguarda a validação do administrador do aplicativo. Depois da liberação, o administrador do condomínio entra aqui para cadastrar blocos e unidades.</p>
+        </div>
         <!-- Primeira execução deste condomínio: ainda não há linha em
              administradores com este condominio_id, então o primeiro
              acesso cadastra (ou vincula) o administrador. -->
@@ -1165,7 +1226,13 @@
            sem condominio_id, e cada tela filtra pelo id do condomínio
            ativo — é isso que isola um cliente do outro.
 
-             condominios   (id, slug, nome, local, plano)
+             condominios   (id, slug, nome, local, plano, validacao)
+                              -- validacao: pendente | aprovado | recusado;
+                              -- quem valida é o administrador do
+                              -- aplicativo (conta principal da
+                              -- plataforma), papel separado do
+                              -- administrador de cada condomínio.
+                              -- Pendente/recusado: nenhuma área abre.
              usuarios      (id, nome, email, telefone)   -- global
              administradores (id, condominio_id -> condominios.id,
                               usuario_id -> usuarios.id)
@@ -1247,6 +1314,7 @@
           morador: null,          // "titular" | "morador2"
           administrador: false,
           adminUsuarioId: null,   // usuarios.id de quem entrou como administrador
+          adminApp: false,        // entrou como administrador do aplicativo (valida novos condomínios)
           admFilter: "todas",
           admTab: "inicio",       // inicio | encomendas | cadastro | perifericos | condominio
           ent: { blocoId: null, unidadeId: null, fotoUrl: null, fotoFile: null, fotoExemplo: true }
@@ -1319,11 +1387,35 @@
           if (!u) return [];
           return moradoresDe().filter(function(m){ return m.unidade_id === u.id; });
         }
+        /* Validação do novo condomínio pelo administrador do
+           aplicativo: nasce "pendente" e nenhuma área abre até ele
+           aprovar. Condomínio que já estava na base sem esse campo
+           conta como aprovado. */
+        function validacaoDe(c){ return (c && c.validacao) || "aprovado"; }
+        function condoLiberado(c){ return validacaoDe(c || condo()) === "aprovado"; }
         function statusCondo(c){
+          var v = validacaoDe(c);
+          if (v === "pendente") return "Aguardando validação";
+          if (v === "recusado") return "Validação recusada";
           return unidadesDe(c).some(function(u){ return u.status === "ativa"; }) ? "Ativo" : "Implantação";
+        }
+        function statusBadgeClass(c){
+          var s = statusCondo(c);
+          return s === "Ativo" ? "badge-ok" : s === "Validação recusada" ? "badge-danger" : "badge-warn";
         }
         /* Registro/auditoria: sempre com o condominio_id ativo e, quando
            é de uma unidade, também o unidade_id. */
+        function registrarAberturaEm(c, texto){
+          if (!c) return;
+          tabelas.aberturas.unshift({
+            id: novoId("abertura"),
+            condominio_id: c.id,
+            unidade_id: null,
+            unidade: "—",
+            texto: texto,
+            quando: agora()
+          });
+        }
         function registrarAbertura(texto, unidade){
           if (!condo()) return;
           tabelas.aberturas.unshift({
@@ -1447,6 +1539,11 @@
            sem fingir gravação. Fora da API, é só o aviso normal. */
         function toastSessao(msg){
           toast(API.online ? msg + " Só nesta sessão — ainda não fica salvo." : msg);
+        }
+        /* A API ainda não tem rota/coluna de validação: o status vale
+           nesta sessão e o aviso diz isso, sem fingir gravação. */
+        function toastValidacao(msg){
+          toast(API.online ? msg + " A validação ainda não fica salva no banco." : msg);
         }
         function aguardandoConexao(){
           if (!API.carregando) return false;
@@ -1600,6 +1697,14 @@
                 local: row.endereco ||
                   [row.cidade, row.uf].filter(Boolean).join(" · ") || "Local a informar",
                 plano: (row.plano === "Plus" || row.plano === "Essencial") ? row.plano : "Essencial",
+                /* Sem coluna de validação na API, quem já está na
+                   base conta como aprovado; se a coluna existir um
+                   dia, o status dela é respeitado. */
+                validacao: (row.validacao === "pendente" || row.validacao === "aguardando") ? "pendente"
+                  : (row.validacao === "recusado" || row.validacao === "rejeitado") ? "recusado"
+                  : "aprovado",
+                solicitado_em: row.criado_em ? formatarQuando(row.criado_em) : null,
+                validado_em: null, solicitante: null,
                 morador_unidade_id: null, perif_atualizado: null
               };
               tabelas.condominios.push(c);
@@ -1695,6 +1800,7 @@
         var qrBtn = $("#qr-simulate");
         if (qrBtn) qrBtn.addEventListener("click", function(){
           if (!condo()){ toast("Nenhum condomínio cadastrado ainda."); return; }
+          if (!condoLiberado()){ toast("Condomínio aguardando validação do administrador do aplicativo."); return; }
           document.documentElement.classList.add("perfil-direct", "perfil-entregador");
           try{ window.history.pushState(null, "", "?condo=" + condo().slug + "&qr=caixa"); }catch(e){}
           travarPerfil("entregador");
@@ -1705,11 +1811,17 @@
         function renderCounts(){
           var n = aguardando().length;
           $("#pill-count").textContent = n + " aguardando";
-          /* tela inicial é da plataforma: soma todos os condomínios */
-          $("#hero-condos").textContent = condominios.length;
-          $("#hero-condos-label").textContent = condominios.length === 1 ? "condomínio na plataforma" : "condomínios na plataforma";
-          $("#hero-caixas").textContent = tabelas.caixas.length;
-          $("#hero-caixas-label").textContent = tabelas.caixas.length === 1 ? "caixa online" : "caixas online";
+          /* tela inicial é da plataforma: conta só condomínio já
+             validado; pendente/recusado ainda não está liberado */
+          var liberados = condominios.filter(function(c){ return condoLiberado(c); });
+          var pendentesValidacao = condominios.filter(function(c){ return validacaoDe(c) === "pendente"; }).length;
+          $("#hero-condos").textContent = liberados.length;
+          $("#hero-condos-label").textContent = liberados.length === 1 ? "condomínio na plataforma" : "condomínios na plataforma";
+          var caixasLiberadas = tabelas.caixas.filter(function(cx){
+            return liberados.some(function(c){ return c.id === cx.condominio_id; });
+          }).length;
+          $("#hero-caixas").textContent = caixasLiberadas;
+          $("#hero-caixas-label").textContent = caixasLiberadas === 1 ? "caixa online" : "caixas online";
           var detalheIncompleto = API.online && condominios.some(function(c){
             return !API.detalheCarregado[c.id];
           });
@@ -1719,7 +1831,8 @@
             : condominios.reduce(function(t, c){
                 return t + encomendasDe(c).filter(function(e){ return e.status === "aguardando"; }).length;
               }, 0);
-          $("#condos-count").textContent = condominios.length + (condominios.length === 1 ? " condomínio" : " condomínios");
+          $("#condos-count").textContent = condominios.length + (condominios.length === 1 ? " condomínio" : " condomínios") +
+            (pendentesValidacao ? " · " + pendentesValidacao + " aguardando validação" : "");
           $("#adm-stat-wait").textContent = n;
           $("#adm-stat-pending").textContent = unidadesDe().filter(function(u){ return u.status === "pendente"; }).length;
           $("#adm-stat-units").textContent = unidadesDe().length;
@@ -1735,7 +1848,7 @@
              execução: sem lista, sem áreas e sem QR de caixa que
              ainda não existe. */
           ["condos-head", "condos-lede", "condo-list", "novo-condo-card",
-           "home-perfis", "qr-entry", "home-entries"].forEach(function(id){
+           "home-perfis", "home-validacao", "qr-entry", "home-entries"].forEach(function(id){
             document.getElementById(id).classList.toggle("hidden", semCondo);
           });
           if (!c){
@@ -1764,16 +1877,43 @@
             $("#adm-setup-fk-note").classList.add("hidden");
             $("#adm-setup-existente-field").classList.add("hidden");
             $("#adm-setup-novo").classList.remove("hidden");
-            $("#adm-setup-submit").textContent = "Cadastrar condomínio e administrador";
+            $("#adm-setup-submit").textContent = "Cadastrar e enviar para validação";
             $("#adm-header-sub").textContent = "Nenhum condomínio cadastrado";
+            ["ent-pendente", "mor-pendente", "adm-pendente"].forEach(function(id){
+              document.getElementById(id).classList.add("hidden");
+            });
             return;
           }
           document.title = "App de Encomendas — " + c.nome;
           $("#appbar-sub").textContent = c.nome + " · caixa de encomendas";
           $("#home-active-nome").textContent = c.nome;
           $("#home-active-status").textContent = statusCondo(c);
-          $("#home-active-status").className = "badge " + (statusCondo(c) === "Ativo" ? "badge-ok" : "badge-warn");
+          $("#home-active-status").className = "badge " + statusBadgeClass(c);
           $("#home-active-plano").textContent = "Plano " + c.plano;
+          /* Sem validação do administrador do aplicativo, nenhuma
+             área deste condomínio abre: some QR e entradas, entra o
+             aviso de aguardando/recusado. */
+          var liberado = condoLiberado(c);
+          var recusado = validacaoDe(c) === "recusado";
+          $("#home-validacao").classList.toggle("hidden", liberado);
+          $("#qr-entry").classList.toggle("hidden", !liberado);
+          $("#home-entries").classList.toggle("hidden", !liberado);
+          $("#home-validacao-badge").textContent = recusado ? "Validação recusada" : "Aguardando validação";
+          $("#home-validacao-badge").className = "badge " + (recusado ? "badge-danger" : "badge-warn");
+          $("#home-validacao-title").textContent = recusado
+            ? "Validação recusada pelo administrador do aplicativo"
+            : "Condomínio aguardando validação";
+          $("#home-validacao-text").textContent = recusado
+            ? "O administrador do aplicativo recusou a validação deste condomínio, então as áreas continuam bloqueadas. Ele pode rever a decisão na fila de validação acima."
+            : "O administrador do aplicativo precisa validar este condomínio antes da liberação. Até lá, entregador, moradores e administrador do condomínio não têm acesso.";
+          $$("[data-pendente-nome]").forEach(function(el){ el.textContent = c.nome; });
+          $$("[data-pendente-badge]").forEach(function(el){
+            el.textContent = recusado ? "Validação recusada" : "Aguardando validação";
+            el.className = "badge " + (recusado ? "badge-danger" : "badge-warn");
+          });
+          ["ent-pendente", "mor-pendente", "adm-pendente"].forEach(function(id){
+            document.getElementById(id).classList.toggle("hidden", liberado);
+          });
           $$(".entry-condo").forEach(function(el){ el.textContent = c.nome; });
           $("#qr-entry-text").textContent = "Escaneie o QR da caixa (" + localCaixa(c).toLowerCase() + ") para depositar uma encomenda no " + c.nome + ".";
           $("#ent-qr-condo").textContent = "Caixa de encomendas · " + c.nome;
@@ -1792,7 +1932,9 @@
              a área do administrador pedem o cadastro do administrador
              em vez de mostrar entrada. */
           var semAdmin = !temAdministrador(c);
-          $("#primeira-execucao").classList.toggle("hidden", !semAdmin);
+          /* Cadastro do administrador do condomínio só depois da
+             validação: antes disso o cartão nem aparece. */
+          $("#primeira-execucao").classList.toggle("hidden", !semAdmin || !liberado);
           $("#primeiro-condo-form").classList.add("hidden");
           $("#setup-sem-admin").classList.toggle("hidden", !semAdmin);
           $("#setup-title").textContent = "Cadastre o administrador do " + c.nome;
@@ -1852,12 +1994,15 @@
             var detalheOk = !API.online || !!API.detalheCarregado[c.id];
             var status = detalheOk ? statusCondo(c) : "—";
             var admins = adminsDe(c);
+            var liberado = condoLiberado(c);
             return '<div class="card condo-card' + (selecionado ? " selected" : "") + '">' +
               '<div class="row" style="align-items:flex-start"><h3 class="grow">' + esc(c.nome) + '</h3>' +
-              '<span class="badge ' + (status === "Ativo" ? "badge-ok" : status === "—" ? "badge-neutral" : "badge-warn") + '">' + status + '</span></div>' +
+              '<span class="badge ' + (status === "—" ? "badge-neutral" : statusBadgeClass(c)) + '">' + status + '</span></div>' +
               '<p class="condo-meta">' + esc(c.local) + ' · caixa: ' + esc(localCaixa(c).toLowerCase()) + '</p>' +
               '<div class="row"><span class="badge badge-neutral">Plano ' + esc(c.plano) + '</span>' +
-              '<span class="badge badge-neutral"><span class="dot" aria-hidden="true"></span>Caixa online</span>' +
+              (liberado
+                ? '<span class="badge badge-neutral"><span class="dot" aria-hidden="true"></span>Caixa online</span>'
+                : '<span class="badge ' + statusBadgeClass(c) + '">' + statusCondo(c) + '</span>') +
               (!detalheOk
                 ? '<span class="badge badge-neutral">Detalhes ao selecionar</span>'
                 : admins.length
@@ -1874,11 +2019,18 @@
                   ? '<button class="btn btn-brand" disabled>Condomínio selecionado</button>'
                   : '<button class="btn" data-condo-select="' + esc(c.slug) + '">Selecionar</button>') +
               '</div>' +
-              '<div class="condo-profiles" role="group" aria-label="Entrar direto em ' + esc(c.nome) + '">' +
-                '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|entregador">Entregador</button>' +
-                '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|morador">Morador</button>' +
-                '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|administrador">Administrador</button>' +
-              '</div></div>';
+              (liberado
+                ? '<div class="condo-profiles" role="group" aria-label="Entrar direto em ' + esc(c.nome) + '">' +
+                    '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|entregador">Entregador</button>' +
+                    '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|morador">Morador</button>' +
+                    '<button class="btn btn-sm" data-condo-go="' + esc(c.slug) + '|administrador">Administrador</button>' +
+                  '</div>'
+                : '<div class="condo-profiles"><button class="btn btn-sm" disabled>' +
+                    (validacaoDe(c) === "recusado"
+                      ? "Áreas bloqueadas — validação recusada"
+                      : "Áreas liberadas após a validação") +
+                  '</button></div>') +
+              '</div>';
           }).join("");
           $$("[data-condo-select]").forEach(function(b){
             b.addEventListener("click", function(){
@@ -1895,6 +2047,127 @@
             });
           });
         }
+        /* ----- administrador do aplicativo: validação de clientes -----
+           Papel da conta principal da plataforma, separado do
+           administrador de cada condomínio. Nenhuma tela mostra o
+           e-mail dessa conta: a entrada é só "conta principal". */
+        function solicitanteDe(c){
+          if (c.solicitante && c.solicitante.nome) return c.solicitante;
+          var admins = adminsDe(c);
+          if (admins.length){
+            var u = admins[0].usuario;
+            return { nome: u.nome, email: u.email || "", telefone: u.telefone || "" };
+          }
+          return null;
+        }
+        function validarCondo(c, aprovado){
+          var decisao = aprovado ? "aprovado" : "recusado";
+          function aplicar(persistido){
+            c.validacao = decisao;
+            c.validado_em = agora();
+            registrarAberturaEm(c, aprovado
+              ? "<b>Administrador do aplicativo</b> validou e liberou o condomínio <b>" + esc(c.nome) + "</b>"
+              : "<b>Administrador do aplicativo</b> recusou a validação do condomínio <b>" + esc(c.nome) + "</b>");
+            renderAll();
+            var msg = aprovado
+              ? c.nome + " validado e liberado" +
+                (temAdministrador(c) ? "." : ". Agora cadastre o administrador dele.")
+              : "Validação recusada: " + c.nome + ". As áreas continuam bloqueadas.";
+            if (persistido) toast(msg); else toastValidacao(msg);
+          }
+          /* Grava a decisão na API; sem a rota de validação no
+             Worker, a decisão vale nesta sessão e o aviso diz isso.
+             A autorização de verdade (só a conta principal valida)
+             tem de ser conferida no servidor. */
+          if (API.online){
+            apiPost("/api/condominios/" + encodeURIComponent(c.id) + "/validacao",
+              { validacao: decisao })
+              .then(function(){ aplicar(true); }, function(){ aplicar(false); });
+          } else aplicar(false);
+        }
+        function renderAdminApp(){
+          var pendentes = condominios.filter(function(c){ return validacaoDe(c) === "pendente"; });
+          var validados = condominios.filter(function(c){ return validacaoDe(c) !== "pendente"; });
+          var badge = $("#admin-app-pending-badge");
+          badge.textContent = pendentes.length +
+            (pendentes.length === 1 ? " aguardando validação" : " aguardando validação");
+          badge.classList.toggle("hidden", !pendentes.length);
+          $("#admin-app-login").classList.toggle("hidden", state.adminApp);
+          $("#admin-app-panel").classList.toggle("hidden", !state.adminApp);
+          $("#admin-app-logout").classList.toggle("hidden", !state.adminApp);
+          if (!state.adminApp) return;
+          $("#admin-app-queue-count").textContent = pendentes.length +
+            (pendentes.length === 1 ? " condomínio" : " condomínios");
+          $("#admin-app-queue").innerHTML = pendentes.length ? pendentes.map(function(c){
+            var s = solicitanteDe(c);
+            var solicitante = s
+              ? esc(s.nome) + (s.email ? " · " + esc(s.email) : "") + (s.telefone ? " · " + esc(s.telefone) : "")
+              : "Administrador do condomínio a cadastrar após a validação";
+            return '<div class="queue-item">' +
+              '<div class="row" style="align-items:flex-start"><h3 class="grow">' + esc(c.nome) + '</h3>' +
+              '<span class="badge badge-warn">Aguardando validação</span></div>' +
+              '<p class="condo-meta">' + esc(c.local) + ' · caixa: ' + esc(localCaixa(c).toLowerCase()) +
+              ' · Plano ' + esc(c.plano) + '</p>' +
+              '<p class="condo-meta">Solicitante: ' + solicitante + '</p>' +
+              '<p class="condo-meta">Solicitado ' + esc(c.solicitado_em || "—") +
+              ' · <span class="mono">condominios.id = ' + c.id + ' · ?condo=' + esc(c.slug) + '</span></p>' +
+              '<div class="queue-actions">' +
+                '<button class="btn btn-primary" data-validar-aprovar="' + c.id + '">Aprovar e liberar</button>' +
+                '<button class="btn btn-danger" data-validar-recusar="' + c.id + '">Recusar</button>' +
+              '</div></div>';
+          }).join("") :
+            '<div class="empty" style="padding:16px 6px">Nenhum condomínio aguardando validação.<br /><span class="small">Quando um cliente novo se cadastrar, ele aparece aqui para você validar.</span></div>';
+          $("#admin-app-validados").innerHTML = validados.length ? validados.map(function(c){
+            var recusado = validacaoDe(c) === "recusado";
+            return '<div class="person"><div class="info">' +
+              '<b>' + esc(c.nome) + ' <span class="badge ' + statusBadgeClass(c) + '">' + statusCondo(c) + '</span></b>' +
+              '<div class="meta">' + esc(c.local) + ' · Plano ' + esc(c.plano) +
+              (c.validado_em ? ' · validado ' + esc(c.validado_em) : '') + '</div></div>' +
+              (recusado
+                ? '<button class="btn btn-sm" data-validar-aprovar="' + c.id + '">Aprovar mesmo assim</button>'
+                : '') +
+              '</div>';
+          }).join("") :
+            '<div class="empty" style="padding:16px 6px">Nenhum condomínio validado ainda.</div>';
+          $$("[data-validar-aprovar]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var c = condominios.filter(function(x){ return x.id === btn.getAttribute("data-validar-aprovar"); })[0];
+              if (c) validarCondo(c, true);
+            });
+          });
+          /* Recusar pede um segundo toque no mesmo botão. */
+          $$("[data-validar-recusar]").forEach(function(btn){
+            btn.addEventListener("click", function(){
+              var c = condominios.filter(function(x){ return x.id === btn.getAttribute("data-validar-recusar"); })[0];
+              if (!c) return;
+              if (btn.getAttribute("data-confirm") !== "1"){
+                btn.setAttribute("data-confirm", "1");
+                btn.textContent = "Confirmar recusa?";
+                setTimeout(function(){
+                  if (document.body.contains(btn)){
+                    btn.removeAttribute("data-confirm"); btn.textContent = "Recusar";
+                  }
+                }, 3500);
+                return;
+              }
+              validarCondo(c, false);
+            });
+          });
+        }
+        $("#admin-app-login-btn").addEventListener("click", function(){
+          state.adminApp = true;
+          renderAdminApp();
+          var n = condominios.filter(function(c){ return validacaoDe(c) === "pendente"; }).length;
+          toast(n
+            ? "Entrou como administrador do aplicativo. " + n +
+              (n === 1 ? " condomínio aguardando" : " condomínios aguardando") + " validação."
+            : "Entrou como administrador do aplicativo.");
+        });
+        $("#admin-app-logout").addEventListener("click", function(){
+          state.adminApp = false;
+          renderAdminApp();
+          toast("Saiu da conta do administrador do aplicativo.");
+        });
         function slugify(nome){
           var base = nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
             .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "condominio";
@@ -1910,6 +2183,11 @@
             id: idsApi.condominioId ? String(idsApi.condominioId) : novoId("condominio"),
             slug: idsApi.slug || slugify(nome), nome: nome,
             local: local || "Local a informar", plano: plano || "Essencial",
+            /* Novo cliente nasce aguardando a validação do
+               administrador do aplicativo. */
+            validacao: "pendente",
+            solicitado_em: agora(), validado_em: null,
+            solicitante: idsApi.solicitante || null,
             morador_unidade_id: null, perif_atualizado: null
           };
           condominios.push(novo);
@@ -1922,8 +2200,9 @@
           return novo;
         }
         /* Primeira execução: cadastra o condomínio e o administrador
-           juntos — na API, a caixa nasce na mesma operação — e já
-           entra no painel, na aba Cadastro. */
+           juntos — na API, a caixa nasce na mesma operação — e envia
+           para a validação do administrador do aplicativo. O painel
+           só abre depois da validação. */
         function submeterPrimeiroCadastro(v, btn){
           if (aguardandoConexao()) return;
           if (!v.condoNome){ toast("Escreva o nome do condomínio."); $(v.focoCondo).focus(); return; }
@@ -1934,14 +2213,17 @@
           function concluir(novo, usuario){
             ativarCondo(novo.slug);
             registrarAbertura("<b>" + esc(usuario.nome) + "</b> cadastrou o condomínio <b>" +
-              esc(novo.nome) + "</b> e entrou como administrador");
-            go("administrador");
-            entrarComoAdministrador(usuario,
-              novo.nome + (API.online ? " cadastrado, com caixa criada, " : " cadastrado, ") +
-              "com " + usuario.nome + " como administrador. Cadastre o primeiro bloco para começar.");
+              esc(novo.nome) + "</b> — aguardando validação do administrador do aplicativo");
+            renderAll();
+            toastValidacao(novo.nome + " cadastrado e enviado para validação. " +
+              "As áreas só abrem depois que o administrador do aplicativo validar.");
+            if (state.view === "home"){
+              $("#home-validacao").scrollIntoView({ block:"start", behavior:"smooth" });
+            }
           }
+          var solicitante = { nome: v.adminNome, email: v.email.toLowerCase(), telefone: v.telefone || "" };
           if (!API.online){
-            var novoLocal = criarCondominio(v.condoNome, v.local, v.caixa, v.plano);
+            var novoLocal = criarCondominio(v.condoNome, v.local, v.caixa, v.plano, { solicitante: solicitante });
             var rLocal = cadastrarAdministrador(novoLocal.id, v.adminNome, v.email, v.telefone);
             concluir(novoLocal, rLocal.usuario);
             return;
@@ -1951,7 +2233,7 @@
           apiPost("/api/primeira-execucao", {
             condominio: {
               nome: v.condoNome, slug: slug, endereco: v.local || null,
-              plano: v.plano, caixa_local: v.caixa || null
+              plano: v.plano, caixa_local: v.caixa || null, validacao: "pendente"
             },
             administrador: {
               nome: v.adminNome, email: v.email.toLowerCase(),
@@ -1960,7 +2242,8 @@
           }).then(function(r){
             if (r.caixa_id) API.caixaPorCondo[String(r.condominio_id)] = String(r.caixa_id);
             var novo = criarCondominio(v.condoNome, v.local, v.caixa, v.plano, {
-              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug
+              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug,
+              solicitante: solicitante
             });
             var reg = cadastrarAdministrador(novo.id, v.adminNome, v.email, v.telefone, r.usuario_id);
             API.detalheCarregado[novo.id] = true;
@@ -1996,17 +2279,19 @@
           function concluir(novo, admin){
             form.reset();
             ativarCondo(novo.slug);
-            registrarAbertura("<b>Plataforma</b> cadastrou o condomínio <b>" + esc(nome) + "</b>" +
-              (admin ? " com o administrador <b>" + esc(admin.nome) + "</b> vinculado" : ""));
+            registrarAbertura("Condomínio <b>" + esc(nome) + "</b> cadastrado" +
+              (admin ? " com o administrador <b>" + esc(admin.nome) + "</b> vinculado" : "") +
+              " — aguardando validação do administrador do aplicativo");
             renderAll();
-            toast(admin
-              ? nome + (API.online ? " cadastrado, com caixa criada, " : " cadastrado, ") +
-                "com " + admin.nome + " como administrador."
-              : nome + " cadastrado, sem administrador. A primeira execução dele pede o cadastro do administrador.");
-            $("#home-perfis").scrollIntoView({ block:"start", behavior:"smooth" });
+            toastValidacao(nome + " cadastrado e enviado para validação. " +
+              "As áreas só abrem depois que o administrador do aplicativo validar.");
+            $("#home-validacao").scrollIntoView({ block:"start", behavior:"smooth" });
           }
+          var solicitanteNovo = adminVinculado
+            ? { nome: adminVinculado.nome, email: adminVinculado.email || "", telefone: adminVinculado.telefone || "" }
+            : null;
           if (!API.online){
-            var novoLocal = criarCondominio(nome, local, caixaLocal, plano);
+            var novoLocal = criarCondominio(nome, local, caixaLocal, plano, { solicitante: solicitanteNovo });
             if (adminVinculado) vincularAdministrador(novoLocal.id, adminVinculado);
             concluir(novoLocal, adminVinculado);
             return;
@@ -2029,7 +2314,7 @@
           apiPost("/api/primeira-execucao", {
             condominio: {
               nome: nome, slug: slug, endereco: local,
-              plano: plano, caixa_local: caixaLocal
+              plano: plano, caixa_local: caixaLocal, validacao: "pendente"
             },
             administrador: {
               nome: adminVinculado.nome, email: adminVinculado.email,
@@ -2038,7 +2323,8 @@
           }).then(function(r){
             if (r.caixa_id) API.caixaPorCondo[String(r.condominio_id)] = String(r.caixa_id);
             var novo = criarCondominio(nome, local, caixaLocal, plano, {
-              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug
+              condominioId: r.condominio_id, caixaId: r.caixa_id, slug: slug,
+              solicitante: solicitanteNovo
             });
             var reg = cadastrarAdministrador(novo.id, adminVinculado.nome,
               adminVinculado.email, adminVinculado.telefone, r.usuario_id);
@@ -2065,7 +2351,7 @@
           $("#adm-condo-plano").value = c.plano;
           $("#adm-condo-slug").textContent = "condominios.id = " + c.id + " · ?condo=" + c.slug;
           $("#adm-condo-status").textContent = statusCondo(c);
-          $("#adm-condo-status").className = "badge " + (statusCondo(c) === "Ativo" ? "badge-ok" : "badge-warn");
+          $("#adm-condo-status").className = "badge " + statusBadgeClass(c);
           $("#adm-condo-plano-badge").textContent = "Plano " + c.plano;
           $("#adm-links").innerHTML = linksCondo().map(function(l){
             return '<div class="link-row"><div class="info"><b>' + esc(l.titulo) + '</b>' +
@@ -2140,7 +2426,7 @@
           var c = condo();
           $("#adm-schema-fk").textContent = "condominio_id = " + c.id;
           var linhas = [
-            ["condominios", "id = " + c.id + " (chave referenciada por todas as outras)", 1],
+            ["condominios", "id = " + c.id + " (chave referenciada por todas as outras) · validacao = " + validacaoDe(c), 1],
             ["administradores", "condominio_id → condominios.id · usuario_id → usuarios.id", administradoresDe(c).length],
             ["blocos", "condominio_id → condominios.id", blocosDe(c).length],
             ["unidades", "condominio_id → condominios.id · bloco_id → blocos.id", unidadesDe(c).length],
@@ -2258,6 +2544,15 @@
         }
         function entStep(n, mover){
           clearTimeout(entAdvanceTimer);
+          /* Caixa de condomínio não validado não recebe entrega. */
+          if (condo() && !condoLiberado()){
+            [1,2,3].forEach(function(i){ $("#ent-p" + i).classList.add("hidden"); });
+            $("#ent-done").classList.add("hidden");
+            $("#ent-steps").classList.add("hidden");
+            $("#ent-pendente").classList.remove("hidden");
+            return;
+          }
+          $("#ent-pendente").classList.add("hidden");
           [1,2,3].forEach(function(i){
             $("#ent-p" + i).classList.toggle("hidden", i !== n);
             var chip = $('.step[data-step="' + i + '"]');
@@ -2426,6 +2721,14 @@
             'Abrir caixa</button></div></div>';
         }
         function renderMorador(){
+          if (condo() && !condoLiberado()){
+            state.morador = null;
+            $("#mor-pendente").classList.remove("hidden");
+            $("#mor-login").classList.add("hidden");
+            $("#mor-app").classList.add("hidden");
+            return;
+          }
+          $("#mor-pendente").classList.add("hidden");
           if (state.morador && !tagMorador()) state.morador = null;
           var logado = !!state.morador;
           $("#mor-login").classList.toggle("hidden", logado);
@@ -2630,10 +2933,12 @@
             : "Entrou como administrador do " + condo().nome + ". Cadastre o primeiro bloco para começar."));
         }
         function renderAdmEntrada(){
+          var naoValidado = !!condo() && !condoLiberado();
+          $("#adm-pendente").classList.toggle("hidden", !naoValidado);
           var semAdmin = !condo() || !temAdministrador();
-          $("#adm-setup").classList.toggle("hidden", !semAdmin || state.administrador);
-          $("#adm-login").classList.toggle("hidden", semAdmin || state.administrador);
-          if (semAdmin || state.administrador) return;
+          $("#adm-setup").classList.toggle("hidden", naoValidado || !semAdmin || state.administrador);
+          $("#adm-login").classList.toggle("hidden", naoValidado || semAdmin || state.administrador);
+          if (naoValidado || semAdmin || state.administrador) return;
           $("#adm-login-options").innerHTML = adminsDe().map(function(a){
             return '<button class="g-btn" data-adm-login="' + a.usuario.id + '">' + GOOGLE_SVG +
               '<span><b>' + esc(a.usuario.nome) + ' — administrador</b>' +
@@ -2998,8 +3303,9 @@
         }
         function renderAdministrador(){
           renderAdmEntrada();
-          $("#adm-app").classList.toggle("hidden", !state.administrador);
-          if (!state.administrador) return;
+          var naoValidado = !!condo() && !condoLiberado();
+          $("#adm-app").classList.toggle("hidden", !state.administrador || naoValidado);
+          if (!state.administrador || naoValidado) return;
           setAdmTab(state.admTab);
 
           var pendentes = unidadesDe().filter(function(u){ return u.status === "pendente"; });
@@ -3080,6 +3386,7 @@
         function renderAll(){
           atualizarTextosCondo();
           renderCounts();
+          renderAdminApp();
           renderCondoCards();
           renderEntOptions();
           renderMorador();
