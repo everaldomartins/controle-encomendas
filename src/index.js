@@ -56,11 +56,15 @@ async function api(request, env, path) {
     return json({ condominio_id: v[1], status });
   }
 
-  const m = path.match(/^\/api\/condominios\/([^/]+)\/(blocos|unidades|encomendas|administradores)$/);
+  const m = path.match(/^\/api\/condominios\/([^/]+)\/(blocos|unidades|encomendas|administradores|caixas)$/);
   if (m) {
     const [, condId, recurso] = m;
     if (request.method === "GET") {
-      const { results } = await db.prepare(`SELECT * FROM ${recurso} WHERE condominio_id=?`).bind(condId).all();
+      // Caixas sem o token_hash: o entregador só precisa do id.
+      const sql = recurso === "caixas"
+        ? "SELECT id,condominio_id,nome,local,compartimentos,ativo FROM caixas WHERE condominio_id=? AND ativo=1"
+        : `SELECT * FROM ${recurso} WHERE condominio_id=?`;
+      const { results } = await db.prepare(sql).bind(condId).all();
       return json(results);
     }
     if (request.method === "POST" && recurso === "blocos") {
@@ -75,6 +79,12 @@ async function api(request, env, path) {
       return json({ id: uid }, 201);
     }
     if (request.method === "POST" && recurso === "encomendas") {
+      // Sem caixa_id no corpo, usa a caixa ativa do condomínio.
+      if (!body.caixa_id) {
+        const cx = await db.prepare("SELECT id FROM caixas WHERE condominio_id=? AND ativo=1 LIMIT 1").bind(condId).first();
+        if (!cx) return json({ erro: "caixa nao encontrada para este condominio" }, 400);
+        body.caixa_id = cx.id;
+      }
       const eid = id();
       let foto = null;
       if (body.foto_base64 && env.FOTOS) {

@@ -1601,10 +1601,11 @@
             }, function(){ return []; });
           }
           return Promise.all([lista("blocos"), lista("unidades"),
-            lista("encomendas"), lista("administradores")])
+            lista("encomendas"), lista("administradores"), lista("caixas")])
             .then(function(partes){
               return { blocos: partes[0], unidades: partes[1],
-                       encomendas: partes[2], administradores: partes[3] };
+                       encomendas: partes[2], administradores: partes[3],
+                       caixas: partes[4] };
             });
         }
         function popularDetalhe(c, p){
@@ -1638,9 +1639,14 @@
           });
           var caixa = caixaDe(c);
           var caixaId = null;
+          /* A caixa vem da API: sem isso, o primeiro depósito de um
+             condomínio recém-cadastrado nunca achava o caixa_id
+             (ele só era inferido de uma encomenda já gravada). */
+          (p.caixas || []).forEach(function(cx){ if (!caixaId && cx.id) caixaId = String(cx.id); });
           p.encomendas.forEach(function(e){ if (!caixaId && e.caixa_id) caixaId = String(e.caixa_id); });
           if (caixaId){
             API.caixaPorCondo[c.id] = caixaId;
+            if (caixa) caixa.apiCaixaId = caixaId;
             if (caixa && caixa.id !== caixaId){
               tabelas.perifericos.forEach(function(per){
                 if (per.condominio_id === c.id) per.caixa_id = caixaId;
