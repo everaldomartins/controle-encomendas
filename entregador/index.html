@@ -871,12 +871,6 @@
           <h2 style="margin-top:10px" id="adm-setup-title">Cadastrar o condomínio e o administrador</h2>
           <p class="lede" id="adm-setup-lede">Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo — depois disso, a entrada é só com a conta Google cadastrada.</p>
           <div class="card login-card">
-            <div class="fk-note hidden" id="adm-setup-fk-note">
-              Vínculo gravado em <span class="mono">administradores</span> com
-              <span class="mono" id="adm-setup-fk">condominio_id = 1</span> e o
-              <span class="mono">usuario_id</span> do administrador. O mesmo administrador
-              pode ser vinculado a outros condomínios, cada um com seu id.
-            </div>
             <form id="adm-setup-form">
               <div id="adm-setup-condo-fields">
                 <div class="field">
@@ -1128,11 +1122,6 @@
                       </select>
                     </div>
                   </div>
-                  <div class="field">
-                    <label>Identificadores deste condomínio</label>
-                    <div class="link-path" id="adm-condo-slug"></div>
-                    <div class="hint">O id é a chave que todas as tabelas referenciam (<span class="mono">condominio_id</span>). O slug vai nos links e no QR e não muda depois que a placa é impressa.</div>
-                  </div>
                   <button class="btn btn-brand" type="submit">Salvar dados</button>
                 </form>
               </div>
@@ -1142,7 +1131,7 @@
                   <h3>Administradores deste condomínio</h3>
                   <span class="badge badge-neutral" id="adm-admins-count"></span>
                 </div>
-                <p class="muted small" style="margin:0 0 6px">Cada linha da tabela <span class="mono">administradores</span> liga um <span class="mono">usuario_id</span> a este <span class="mono" id="adm-admins-fk">condominio_id</span>. A mesma pessoa pode administrar vários condomínios.</p>
+                <p class="muted small" style="margin:0 0 6px">A mesma pessoa pode administrar vários condomínios.</p>
                 <div id="adm-admins-list"></div>
                 <form id="adm-admin-form" style="margin-top:14px">
                   <div class="form-grid">
@@ -1166,11 +1155,6 @@
                 <div id="adm-links"></div>
               </div>
 
-              <div class="card">
-                <h3>Base de dados</h3>
-                <p class="muted small" style="margin:4px 0 6px">Toda tabela do condomínio referencia o id dele. A contagem é só das linhas com <span class="mono" id="adm-schema-fk">condominio_id</span> deste condomínio; <span class="mono">usuarios</span> é global e entra pelos vínculos.</p>
-                <div id="adm-schema"></div>
-              </div>
             </div>
           </div>
 
@@ -1874,7 +1858,6 @@
             $("#adm-setup-title").textContent = "Cadastrar o condomínio e o administrador";
             $("#adm-setup-lede").textContent = "Nenhum condomínio cadastrado ainda. Cadastre o condomínio e quem vai administrá-lo — depois disso, a entrada é só com a conta Google cadastrada.";
             $("#adm-setup-condo-fields").classList.remove("hidden");
-            $("#adm-setup-fk-note").classList.add("hidden");
             $("#adm-setup-existente-field").classList.add("hidden");
             $("#adm-setup-novo").classList.remove("hidden");
             $("#adm-setup-submit").textContent = "Cadastrar e enviar para validação";
@@ -1945,8 +1928,6 @@
           $("#adm-setup-title").textContent = "Cadastrar o administrador";
           $("#adm-setup-lede").textContent = "O " + c.nome + " ainda não tem administrador. Cadastre quem vai administrar este condomínio — depois disso, a entrada é só com a conta Google cadastrada.";
           $("#adm-setup-condo-fields").classList.add("hidden");
-          $("#adm-setup-fk-note").classList.remove("hidden");
-          $("#adm-setup-fk").textContent = "condominio_id = " + c.id;
           var eu = usuarioPorId(state.adminUsuarioId);
           $("#adm-header-sub").textContent = c.nome + " · " +
             (eu ? eu.nome : "administrador");
@@ -2008,7 +1989,6 @@
                 : admins.length
                 ? '<span class="badge badge-ok">Administrador: ' + esc(admins.map(function(a){ return a.usuario.nome; }).join(", ")) + '</span>'
                 : '<span class="badge badge-warn">Sem administrador — primeira execução</span>') + '</div>' +
-              '<div class="condo-slug mono">condominios.id = ' + c.id + ' · ?condo=' + esc(c.slug) + '</div>' +
               '<div class="condo-stats">' +
                 '<div><b>' + (detalheOk ? aguard : "—") + '</b><span>aguardando</span></div>' +
                 '<div><b>' + (detalheOk ? unidadesDe(c).length : "—") + '</b><span>unidades</span></div>' +
@@ -2109,8 +2089,7 @@
               '<p class="condo-meta">' + esc(c.local) + ' · caixa: ' + esc(localCaixa(c).toLowerCase()) +
               ' · Plano ' + esc(c.plano) + '</p>' +
               '<p class="condo-meta">Solicitante: ' + solicitante + '</p>' +
-              '<p class="condo-meta">Solicitado ' + esc(c.solicitado_em || "—") +
-              ' · <span class="mono">condominios.id = ' + c.id + ' · ?condo=' + esc(c.slug) + '</span></p>' +
+              '<p class="condo-meta">Solicitado ' + esc(c.solicitado_em || "—") + '</p>' +
               '<div class="queue-actions">' +
                 '<button class="btn btn-primary" data-validar-aprovar="' + c.id + '">Aprovar e liberar</button>' +
                 '<button class="btn btn-danger" data-validar-recusar="' + c.id + '">Recusar</button>' +
@@ -2349,7 +2328,6 @@
           $("#adm-condo-local").value = c.local;
           $("#adm-condo-caixa").value = localCaixa(c);
           $("#adm-condo-plano").value = c.plano;
-          $("#adm-condo-slug").textContent = "condominios.id = " + c.id + " · ?condo=" + c.slug;
           $("#adm-condo-status").textContent = statusCondo(c);
           $("#adm-condo-status").className = "badge " + statusBadgeClass(c);
           $("#adm-condo-plano-badge").textContent = "Plano " + c.plano;
@@ -2360,7 +2338,6 @@
               '<button class="btn btn-sm" data-copy-link="' + esc(l.caminho) + '">Copiar</button></div>';
           }).join("");
           renderAdminsCondo();
-          renderSchemaCondo();
           $$("[data-copy-link]").forEach(function(b){
             b.addEventListener("click", function(){
               var caminho = b.getAttribute("data-copy-link");
@@ -2393,7 +2370,6 @@
           var admins = adminsDe(c);
           $("#adm-admins-count").textContent = admins.length +
             (admins.length === 1 ? " administrador" : " administradores");
-          $("#adm-admins-fk").textContent = "condominio_id = " + c.id;
           $("#adm-admins-list").innerHTML = admins.length ? admins.map(function(a){
             var u = a.usuario, v = a.vinculo;
             var quantos = tabelas.administradores.filter(function(x){ return x.usuario_id === u.id; }).length;
@@ -2404,8 +2380,7 @@
               esc((u.nome || "?").charAt(0).toUpperCase()) + '</span>' +
               '<div class="info"><b>' + esc(u.nome) + ' <span class="badge badge-ok">Administrador</span>' + voce + '</b>' +
               '<div class="meta">' + esc(u.email) + (u.telefone ? ' · ' + esc(u.telefone) : '') + '</div>' +
-              '<div class="meta mono">administradores.id = ' + v.id + ' · condominio_id = ' + v.condominio_id +
-              ' · usuario_id = ' + v.usuario_id + ' · administra ' + quantos +
+              '<div class="meta">Administra ' + quantos +
               (quantos === 1 ? ' condomínio' : ' condomínios') + '</div></div>' + remover + '</div>';
           }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum administrador vinculado a este condomínio ainda.</div>';
           $$("[data-del-admin]").forEach(function(btn){
@@ -2421,28 +2396,6 @@
               toastSessao("Vínculo removido: " + (u ? u.nome : "") + " não administra mais o " + condo().nome + ".");
             });
           });
-        }
-        function renderSchemaCondo(){
-          var c = condo();
-          $("#adm-schema-fk").textContent = "condominio_id = " + c.id;
-          var linhas = [
-            ["condominios", "id = " + c.id + " (chave referenciada por todas as outras) · validacao = " + validacaoDe(c), 1],
-            ["administradores", "condominio_id → condominios.id · usuario_id → usuarios.id", administradoresDe(c).length],
-            ["blocos", "condominio_id → condominios.id", blocosDe(c).length],
-            ["unidades", "condominio_id → condominios.id · bloco_id → blocos.id", unidadesDe(c).length],
-            ["moradores", "condominio_id → condominios.id · unidade_id → unidades.id", moradoresDe(c).length],
-            ["caixas", "condominio_id → condominios.id", caixasDe(c).length],
-            ["encomendas", "condominio_id → condominios.id · unidade_id → unidades.id · caixa_id → caixas.id", encomendasDe(c).length],
-            ["aberturas", "condominio_id → condominios.id · unidade_id → unidades.id", aberturasDe(c).length],
-            ["perifericos", "condominio_id → condominios.id · caixa_id → caixas.id", perifericosDe(c).length],
-            ["notificacoes", "condominio_id → condominios.id · encomenda_id → encomendas.id · unidade_id → unidades.id", notificacoesDe(c).length],
-            ["usuarios", "global, sem condominio_id — entra pelos vínculos acima", tabelas.usuarios.length]
-          ];
-          $("#adm-schema").innerHTML = linhas.map(function(l){
-            return '<div class="schema-row"><span class="mono">' + esc(l[0]) + '</span>' +
-              '<span class="fk"><span class="mono">' + esc(l[1]) + '</span></span>' +
-              '<span class="badge badge-neutral">' + l[2] + (l[2] === 1 ? " linha" : " linhas") + '</span></div>';
-          }).join("");
         }
         $("#adm-admin-form").addEventListener("submit", function(ev){
           ev.preventDefault();
@@ -3210,7 +3163,7 @@
             return '<div class="bloco-row"><span class="unit-tag">' + esc(b.nome) + '</span>' +
               '<div class="info"><b>Bloco ' + esc(b.nome) + '</b>' +
               '<div class="muted small">' + (qtd === 0 ? "nenhuma unidade ainda" : qtd + (qtd === 1 ? " unidade" : " unidades")) +
-              ' · <span class="mono">blocos.id = ' + b.id + ' · condominio_id = ' + b.condominio_id + '</span></div></div>' +
+              '</div></div>' +
               acao + '</div>';
           }).join("") : '<div class="empty" style="padding:16px 6px">Nenhum bloco cadastrado ainda.<br /><span class="small">Use o formulário acima para cadastrar o primeiro.</span></div>';
           $$("[data-del-bloco]").forEach(function(btn){
@@ -3245,8 +3198,7 @@
               return '<div class="unit-row"><span class="unit-tag">' + esc(tag) + '</span>' +
                 '<div class="info"><b>Unidade ' + esc(tag) + '</b> ' + badge +
                 '<div class="muted small">' + moradores + ' · ' + esc(u.titular) +
-                ' · <span class="mono">unidades.id = ' + u.id + ' · condominio_id = ' + u.condominio_id +
-                ' · bloco_id = ' + u.bloco_id + '</span></div></div>' +
+                '</div></div>' +
                 '<div class="unit-actions">' + toggle +
                 '<button class="btn btn-sm btn-danger" data-del-unit="' + u.id + '">Excluir</button></div></div>';
             }).join("") : '<p class="muted small" style="margin:8px 0 2px">Nenhuma unidade neste bloco ainda.</p>';
@@ -3370,8 +3322,7 @@
               : "Retirada por " + esc(enc.retiradoPor || "—") + " · " + enc.retiradoEm;
             return '<div class="enc">' + thumbHtml(enc) +
               '<div class="info"><div class="title">Unidade ' + esc(enc.destino) + ' ' + badge + '</div>' +
-              '<div class="meta"><span class="mono">' + enc.codigo + ' · condominio_id = ' + enc.condominio_id +
-              ' · unidade_id = ' + enc.unidade_id + '</span> · depositada ' + enc.quando + '</div>' +
+              '<div class="meta"><span class="mono">' + enc.codigo + '</span> · depositada ' + enc.quando + '</div>' +
               '<div class="meta">' + meta2 + '</div></div></div>';
           }).join("") : '<div class="empty">Nenhuma encomenda neste filtro.</div>';
 
